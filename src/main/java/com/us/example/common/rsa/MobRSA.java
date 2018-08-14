@@ -1,0 +1,166 @@
+package com.us.example.common.rsa;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.math.BigInteger;
+import java.security.SecureRandom;
+
+public class MobRSA {
+    private int keySize;
+
+    public MobRSA(int keySize) {
+        this.keySize = keySize;
+    }
+
+    public BigInteger[] genKeys() throws Exception {
+        SecureRandom random = new SecureRandom();
+        BigInteger p = BigInteger.probablePrime(keySize / 2 - 1, random);
+        BigInteger q = BigInteger.probablePrime(keySize / 2 - 1, random);
+        BigInteger e = BigInteger.probablePrime(keySize / 2, random);
+        return genKeys(p, q, e);
+    }
+
+    public BigInteger[] genKeys(BigInteger p, BigInteger q, BigInteger e) throws Exception {
+        if (e.compareTo(BigInteger.ONE) <= 0) {
+            throw new Exception("e must be larger than 1");
+        }
+
+        BigInteger[] keys = new BigInteger[3];
+
+        // 计算模数p*q
+        BigInteger n = p.multiply(q);
+
+        // 计算(p-1)*(q-1) = n-p-q+1
+        BigInteger f = n.subtract(p).subtract(q).add(BigInteger.ONE); // (p.subtract(BigInteger.ONE)).multiply(q.subtract(BigInteger.ONE));
+        if (e.compareTo(f) >= 0) {
+            throw new Exception("e must be smaller than (p-1)*(q-1)");
+        }
+
+        if (f.gcd(e).compareTo(BigInteger.ONE) != 0) {
+            throw new Exception("e must be coprime with (p-1)*(q-1)");
+        }
+
+        // 计算出d，即e的模n逆
+        BigInteger d = e.modInverse(f);
+
+        // 公钥
+        keys[0] = e;
+
+        // 私钥
+        keys[1] = d;
+
+        // 模数
+        keys[2] = n;
+
+        return keys;
+    }
+
+    public byte[] encode(byte[] source, BigInteger key, BigInteger modulus) throws Exception {
+        int blockSize = keySize / 8;
+        int inBlockSize = blockSize - 11;
+        int offSet = 0;
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        DataOutputStream dos = new DataOutputStream(baos);
+        while (source.length > offSet) {
+            int inputLen = Math.min(source.length - offSet, inBlockSize);
+            byte[] cache = encodeBlock(source, offSet, inputLen, key, modulus, blockSize);
+            dos.writeInt(cache.length);
+            dos.write(cache);
+            offSet += inputLen;
+        }
+        dos.close();
+        return baos.toByteArray();
+    }
+
+    private byte[] encodeBlock(byte[] bytes, int offset, int len, BigInteger key, BigInteger modulus,
+                               int blockSize) throws Exception {
+        byte[] source = bytes;
+        if(bytes.length != len || offset != 0) {
+            source = new byte[len];
+            System.arraycopy(bytes, offset, source, 0, len);
+        }
+
+        byte[] padding = paddingBlock(source, blockSize);
+        BigInteger message = new BigInteger(padding);
+        if(message.compareTo(modulus) > 0){
+            throw new Exception("the message must be smaller than the modulue");
+        }
+
+        // 加密，计算 (message ^ key) % modulus
+        BigInteger encrypt = message.modPow(key, modulus);
+        return encrypt.toByteArray();
+    }
+
+    private byte[] paddingBlock(byte[] source, int blockSize) throws Exception {
+        if(source.length > (blockSize - 1)) {
+            throw new Exception("Message too large");
+        }
+        byte[] padding = new byte[blockSize];
+        padding[0] = 1;
+        int len = source.length;
+        padding[1] = (byte) (len >> 24);
+        padding[2] = (byte) (len >> 16);
+        padding[3] = (byte) (len >> 8);
+        padding[4] = (byte) len;
+        System.arraycopy(source, 0, padding, blockSize - len, len);
+        return padding;
+    }
+
+    public byte[] decode(byte[] source, BigInteger key, BigInteger modulus) throws Exception {
+        ByteArrayInputStream bais = new ByteArrayInputStream(source);
+        DataInputStream dis = new DataInputStream(bais);
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        while (dis.available() > 0) {
+            int blockSize = dis.readInt();
+            byte[] en = new byte[blockSize];
+            dis.readFully(en);
+            byte[] cache = decodeBlock(en, key, modulus);
+            baos.write(cache);
+        }
+        dis.close();
+        baos.close();
+        return baos.toByteArray();
+    }
+
+    private byte[] decodeBlock(byte[] source, BigInteger key, BigInteger modulus) throws Exception {
+        BigInteger cipherMessage = new BigInteger(source);
+        // 解密， 计算(cipher ^ key) % modulus
+        BigInteger sourceMessage = cipherMessage.modPow(key, modulus);
+        byte[] decodeBytes =  sourceMessage.toByteArray();
+        return recoveryPaddingBlock(decodeBytes);
+    }
+
+    private byte[] recoveryPaddingBlock(byte[] padding) throws Exception {
+        if(padding[0] != 1){
+            throw new Exception("Not RSA Block");
+        }
+        int len = ((padding[1] & 0xff) << 24) + ((padding[2] & 0xff) << 16) + ((padding[3] & 0xff) << 8) + (padding[4] & 0xff);
+        byte[] data = new byte[len];
+        System.arraycopy(padding, padding.length - len, data, 0, len);
+        return data;
+    }
+
+
+    public static void main(String[] args) {
+        MobRSA smrsa = new MobRSA(1024);
+        try {
+            BigInteger[] bigIntegers =  smrsa.genKeys();
+            BigInteger _public = bigIntegers[0];
+            BigInteger _private = bigIntegers[1];
+            BigInteger _modules = bigIntegers[2];
+
+            System.out.println("public=="+_public.toString(16));
+            System.out.println("private=="+_private.toString(16));
+            System.out.println("modules=="+_modules.toString(16));
+            byte[] bytes = new String("19779ABVCDECSa4a").getBytes();
+            byte[] encode = smrsa.encode(bytes, _public, _modules);
+            byte[] decode = smrsa.decode(encode, _private, _modules);
+            System.out.println(new String(decode));
+        } catch (Throwable throwable) {
+            throwable.printStackTrace();
+        }
+    }
+}
+
