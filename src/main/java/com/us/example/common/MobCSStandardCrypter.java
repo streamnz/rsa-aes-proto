@@ -14,13 +14,10 @@ import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 
 /**
- * Mob 客户端服务端标准加密工具
+ *  客户端服务端标准加密工具
  * 1、客户端使用RSA加密AES秘钥，通过AES秘钥再加密文本
  * 2、服务端使用客户端的秘钥加密文本
- * Date: 2017/8/2
- * Time: 18:25
  *
- * @author linrb
  */
 public class MobCSStandardCrypter {
 

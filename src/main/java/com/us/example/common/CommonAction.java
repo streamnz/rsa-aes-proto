@@ -4,9 +4,12 @@ import com.alibaba.fastjson.JSON;
 import com.us.example.common.code.AES;
 import com.us.example.common.code.Base64;
 import com.us.example.common.code.MD5;
+import com.us.example.common.utils.RandomUtils;
 import com.us.example.common.utils.ZipUtils;
 import org.springframework.util.StringUtils;
 
+import java.net.URLEncoder;
+import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 
 public class CommonAction {
@@ -25,7 +28,7 @@ public class CommonAction {
     protected String bodyString;
     protected JSON bodyJson;
 
-    protected void decodeBody() throws Throwable {
+    public void decodeBody() throws Throwable {
         if (bodyData == null || bodyData.length < 1) throw new Exception("Decode bodyString data is null");
 
         bodyData = Base64.decode(this.bodyData, 0, this.bodyData.length, 0);
@@ -95,6 +98,52 @@ public class CommonAction {
     private String resultSign(String resultData, String appSecret) {
         if (StringUtils.isEmpty(resultData)) return null;
         return MD5.hash(resultData + appSecret, Charset.forName("UTF-8"));
+    }
+
+    public String buildBody(JSON json) throws Exception {
+        //LOGGER.info("Request aes key:[" + aesKey + "]");
+        String aesKey = RandomUtils.randomText(16, 16).toLowerCase();
+        byte[] aesKeyBytes = aesKey.getBytes(Charset.forName("UTF-8"));
+        AES aes = new AES(aesKeyBytes);
+
+        String jsonStr = JSON.toJSONString(json);
+        byte[] body=jsonStr.getBytes("UTF-8");
+
+        if (zip == 1) {
+            body = ZipUtils.zip(body);
+        }
+        body = aes.encode(body);
+        int bodyLen = body.length;
+
+        byte[] encodeAesKeyBytes = encode(aesKeyBytes);
+        int encodeAesKeyLen = encodeAesKeyBytes.length;
+
+        byte[] data = new byte[8 + encodeAesKeyLen + bodyLen];
+
+        ByteBuffer b = ByteBuffer.allocate(4);
+        b.putInt(encodeAesKeyLen);
+        System.arraycopy(b.array(), 0, data, 0, 4);
+
+        System.arraycopy(encodeAesKeyBytes, 0, data, 4, encodeAesKeyLen);
+
+        b = ByteBuffer.allocate(4);
+        b.putInt(bodyLen);
+        System.arraycopy(b.array(), 0, data, 4 + encodeAesKeyLen, 4);
+
+        System.arraycopy(body, 0, data, 8 + encodeAesKeyLen, body.length);
+        int length = data.length;
+        String result = Base64.encode(data).replaceAll("\n","");
+        //deal with base64 "+"problem in url
+        String result2 = URLEncoder.encode(result,"UTF-8");
+        return result2;
+    }
+    protected byte[] encode(byte[] data) {
+        try {
+            return EncryptToDecrypt.rsaEncodeByPublicKey(data);
+        } catch (Throwable throwable) {
+            System.out.println(throwable);
+        }
+        return null;
     }
 
 

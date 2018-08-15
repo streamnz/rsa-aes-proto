@@ -12,6 +12,7 @@ import com.zmlearn.rsa.utils.ZipUtils;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.net.URLEncoder;
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 import java.util.HashMap;
@@ -54,7 +55,7 @@ public class testEncrpt  {
 
     @Test
     public void testEncryptParam() throws Exception {
-        String url = "http://localhost:8080/byte";
+        String url = "http://localhost:8080/string";
         Map<String,String> par = new HashMap<>();
         String buildBody = buildBody((JSON) JSON.toJSON(person));
         System.out.println(buildBody);
@@ -94,10 +95,10 @@ public class testEncrpt  {
         System.arraycopy(b.array(), 0, data, 4 + encodeAesKeyLen, 4);
 
         System.arraycopy(body, 0, data, 8 + encodeAesKeyLen, body.length);
+        int length = data.length;
         String result = Base64.encode(data).replaceAll("\n","");
-//        byte[] decrypt = result.getBytes(Charset.forName("UTF-8"));
-//        int length = decrypt.length;
-        return result;
+        String result2 = URLEncoder.encode(result,"UTF-8");
+        return result2;
     }
     protected byte[] encode(byte[] data) {
         try {

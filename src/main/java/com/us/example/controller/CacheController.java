@@ -62,11 +62,30 @@ public class CacheController{
     }
 
 
-    @RequestMapping(value = "/byte",method = RequestMethod.POST)
-    @ApiOperation(nickname = "byte",value = "byte",notes = "")
-    public String decodeByte(@RequestParam String param){
+    @RequestMapping(value = "/string",method = RequestMethod.POST)
+    @ApiOperation(nickname = "string",value = "string",notes = "")
+    public String decodeString(@RequestParam String param,HttpServletRequest request){
         try {
+            request.setCharacterEncoding("UTF-8");
             byte[] bytes = param.getBytes("utf-8");
+//            byte[] bytes = Base64.getDecoder().decode(param);
+            System.out.println("param: "+param);
+            System.out.println(bytes);
+            String bodyString =decodeBody(bytes);
+            System.out.println("decodeBodyString:"+bodyString);
+        } catch (Throwable throwable) {
+            log.error("======decode error======");
+        }
+        return "ok";
+    }
+
+
+    @RequestMapping(value = "/bytes",method = RequestMethod.POST)
+    @ApiOperation(nickname = "bytes",value = "bytes",notes = "")
+    @ResponseBody
+    public String decodeBytes(@RequestParam byte[] param){
+        try {
+            byte[] bytes = param;
 //            byte[] bytes = Base64.getDecoder().decode(param);
             System.out.println("param: "+param);
             System.out.println(bytes);

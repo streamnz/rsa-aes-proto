@@ -7,11 +7,8 @@ import com.us.example.common.code.AES;
 import java.io.UnsupportedEncodingException;
 
 /**
- * Mob AES加解密工具
- * Date: 2017/8/3
- * Time: 11:20
+ * AES加解密工具
  *
- * @author linrb
  */
 public class MobAESCrypter {
     /**

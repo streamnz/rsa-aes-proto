@@ -40,6 +40,7 @@ public class ClientExperiment {
             client.setConnectTimeout(180000);
             client.setReadTimeout(180000);
             client.setRequestHeader("sign", sign(json));
+            client.setRequestHeader("accept","text/plain");
 
             client.open(url);
             client.post(buildBody(json));
@@ -74,7 +75,7 @@ public class ClientExperiment {
             requestResult.setSecret(aesKey);
 
             HttpsClient client = new HttpsClient();
-            client.setMethod("post");
+            client.setMethod("POST");
             client.setCharset("utf-8");
             client.setConnectTimeout(180000);
             client.setReadTimeout(180000);

@@ -50,11 +50,11 @@ public class testEncryptDemo extends CommonAction {
 
         System.arraycopy(body, 0, data, 8 + encodeAesKeyLen, body.length);
         String result = Base64.encode(data).replaceAll("\n", "");
-//        byte[] decrypt = result.getBytes(Charset.forName("UTF-8"));
-//        int length = decrypt.length;
-//        String tranform = new String(decrypt,"utf-8");
+        byte[] decrypt = result.getBytes(Charset.forName("UTF-8"));
+        int length = decrypt.length;
+        String tranform = new String(decrypt,"utf-8");
 
-        String getTranform = result;
+        String getTranform = tranform;
 
         byte[] decodeTranform = getTranform.getBytes("utf-8");
         bodyData = decodeTranform;

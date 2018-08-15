@@ -12,10 +12,7 @@ import java.security.SecureRandom;
 
 /**
  * RSA加密解密工具类
- * Date: 2017/8/23
- * Time: 21:49
  *
- * @author luob
  */
 public class MobRSA {
 

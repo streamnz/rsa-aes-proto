@@ -118,14 +118,19 @@ public class HttpUtils {
         BufferedInputStream in = null;
         try {
             url = new URL(connectURL);
+
             httpPost = (HttpURLConnection) url.openConnection();
             httpPost.setRequestMethod("POST");
+//            httpPost.setRequestProperty("server","Apache-Coyote/1.1");
             httpPost.setDoInput(true);
             httpPost.setDoOutput(true);
             httpPost.setUseCaches(false);
             httpPost.setConnectTimeout(CONNECT_TIMEOUT);
             httpPost.setReadTimeout(READ_TIMEOUT);
-            httpPost.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+//            httpPost.setRequestProperty("Content-Type", "multipart/form-data");
+//            httpPost.setRequestProperty("Content-Type", "text/plain;charset=UTF-8");
+//            httpPost.setRequestProperty("Content-Type", "text/plain;charset=UTF-8");
+
             httpPost.connect();
             out = httpPost.getOutputStream();
             out.write(param.getBytes(charset));

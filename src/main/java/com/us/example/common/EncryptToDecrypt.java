@@ -4,10 +4,7 @@ import java.nio.charset.Charset;
 
 /**
  * 加密解密
- * Date: 2017/8/23
- * Time: 21:48
  *
- * @author luob
  */
 public class EncryptToDecrypt {
 

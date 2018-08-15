@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 public class HttpsClient {
-    private static final String BOUNDARY = "LamfireFormBoundaryucJiylDzwZWyoOSF";
     private static final Logger LOGGER = Logger.getLogger(HttpsClient.class.getName());
     private HttpsURLConnection conn;
     private String charset = "UTF-8";
