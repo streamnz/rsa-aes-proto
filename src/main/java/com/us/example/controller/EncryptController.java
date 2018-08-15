@@ -32,15 +32,16 @@ public class EncryptController extends CommonAction {
         Map<String,String> result = new HashMap<>();
         try {
             byte[] bodyData= param.getBytes("utf-8");
-            System.out.println("param: "+param);
+            log.info("param"+param);
             String bodyString = decodeBody(bodyData,0);
-            System.out.println("decodeBodyString:"+bodyString);
+            log.info("decodeBodyString"+bodyString);
             Map<String,Object> par = new HashMap<>();
             par.put("getFromClient",bodyString);
             par.put("response",200);
             JSON json = (JSON) JSON.toJSON(par);
             encryptBody = buildResponse(json,0);
             result.put("result",encryptBody);
+            log.info("response json: "+JSON.toJSONString(result));
         } catch (Throwable throwable) {
             log.error("======decode error======");
         }

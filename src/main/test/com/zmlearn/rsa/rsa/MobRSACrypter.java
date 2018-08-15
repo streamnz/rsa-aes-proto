@@ -107,12 +107,12 @@ public class MobRSACrypter {
         String text = "mob通用工具类（新） – Edit";
         byte[] source = text.getBytes("UTF-8");
         byte[] cryptBytes = rsa.encodeByPublicKey(source);
-        System.out.println(Hex.encode(cryptBytes));
+        log.info(Hex.encode(cryptBytes));
         text = new String(rsa.decodeByPrivateKey(cryptBytes), "UTF-8");
-        System.out.println(text);
+        log.info(text);
         cryptBytes = rsa.encodeByPrivateKey(source);
-        System.out.println(Hex.encode(cryptBytes));
+        log.info(Hex.encode(cryptBytes));
         text = new String(rsa.decodeByPublicKey(cryptBytes), "UTF-8");
-        System.out.println(text);
+        log.info(text);
     }
 }

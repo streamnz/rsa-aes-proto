@@ -69,10 +69,10 @@ public class CacheController{
             request.setCharacterEncoding("UTF-8");
             byte[] bytes = param.getBytes("utf-8");
 //            byte[] bytes = Base64.getDecoder().decode(param);
-            System.out.println("param: "+param);
-            System.out.println(bytes);
+            log.info("param: "+param);
+            log.info(bytes+"");
             String bodyString =decodeBody(bytes);
-            System.out.println("decodeBodyString:"+bodyString);
+            log.info("decodeBodyString:"+bodyString);
         } catch (Throwable throwable) {
             log.error("======decode error======");
         }
@@ -87,10 +87,10 @@ public class CacheController{
         try {
             byte[] bytes = param;
 //            byte[] bytes = Base64.getDecoder().decode(param);
-            System.out.println("param: "+param);
-            System.out.println(bytes);
+            log.info("param: "+param);
+            log.info(bytes+"");
             String bodyString =decodeBody(bytes);
-            System.out.println("decodeBodyString:"+bodyString);
+            log.info("decodeBodyString:"+bodyString);
         } catch (Throwable throwable) {
             log.error("======decode error======");
         }

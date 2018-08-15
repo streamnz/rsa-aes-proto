@@ -1,5 +1,7 @@
 package com.zmlearn.rsa.utils;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
@@ -15,6 +17,8 @@ import java.util.regex.Pattern;
  * @author luob
  */
 public class PatternUtils {
+
+    private static final Logger log = LoggerFactory.getLogger(PatternUtils.class);
 
     // 正则表达式枚举类
     public enum PatternEnum {
@@ -321,8 +325,7 @@ public class PatternUtils {
         String line = "com.mob.sdk.demo/1.0.0 CLV/20001 IMSDK/10000 iOS/10.1 Asia/Shanghai Lang/zh-CN";
         //Pattern pattern = Pattern.compile("(.+\\/.+)\\s(CLV\\/\\d{5})([\\s\\S.]*\\/\\d{5})+(\\s((?i)Android|iOS)\\/\\d+)(\\s(.+\\/.+))+");
         //boolean matches = pattern.matcher(line).matches();
-        //System.out.println(matches);
-        System.out.println(matches(PatternEnum.USER_IDENTITY, line));
+        log.info(matches(PatternEnum.USER_IDENTITY, line)+"");
 
     }
 }

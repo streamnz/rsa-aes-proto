@@ -8,11 +8,14 @@ import com.us.example.common.code.AES;
 import com.us.example.common.code.Base64;
 import com.us.example.common.utils.RandomUtils;
 import org.junit.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 
 public class testEncryptDemo extends CommonAction {
+    private static final Logger log = LoggerFactory.getLogger(testEncryptDemo.class);
 
     protected String aesKey;
     protected byte[] aesKeyBytes;
@@ -60,7 +63,7 @@ public class testEncryptDemo extends CommonAction {
         byte[] bodyData = decodeTranform;
 
         String bodyString = decodeBody(bodyData,0);
-        System.out.println("decodeBodyString:"+bodyString);
+        log.info("decodeBodyString:"+bodyString);
 
     }
 
@@ -68,6 +71,7 @@ public class testEncryptDemo extends CommonAction {
         try {
             return EncryptToDecrypt.rsaEncodeByPublicKey(data);
         } catch (Throwable throwable) {
+            log.error("Throwable",throwable);
             return null;
         }
     }
@@ -76,6 +80,7 @@ public class testEncryptDemo extends CommonAction {
         try {
             return EncryptToDecrypt.rsaDecodeByPublicKey(data);
         } catch (Throwable throwable) {
+            log.error("Throwable",throwable);
             return null;
         }
     }

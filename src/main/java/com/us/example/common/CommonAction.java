@@ -7,6 +7,8 @@ import com.us.example.common.code.MD5;
 import com.us.example.common.utils.RandomUtils;
 import com.us.example.common.utils.ZipUtils;
 import io.swagger.models.auth.In;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.util.StringUtils;
 
 import java.net.URLEncoder;
@@ -15,6 +17,7 @@ import java.nio.charset.Charset;
 
 public class CommonAction {
 
+    private static final Logger log = LoggerFactory.getLogger(CommonAction.class);
 
 
     public String decodeBody(byte[] bodyData,Integer zip) throws Throwable {
@@ -162,7 +165,7 @@ public class CommonAction {
         try {
             return EncryptToDecrypt.rsaEncodeByPrivateKey(aesKeyBytes);
         } catch (Throwable throwable) {
-            System.out.println(throwable);
+            log.info("Throwable",throwable);
         }
         return null;
     }
@@ -171,7 +174,7 @@ public class CommonAction {
         try {
             return EncryptToDecrypt.rsaEncodeByPublicKey(data);
         } catch (Throwable throwable) {
-            System.out.println(throwable);
+            log.info("Throwable",throwable);
         }
         return null;
     }

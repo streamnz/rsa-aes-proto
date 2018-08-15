@@ -8,6 +8,8 @@ import com.zmlearn.rsa.HttpRequestNoEncrypt.HttpUtils;
 import com.zmlearn.rsa.utils.RandomUtils;
 import org.junit.Before;
 import org.junit.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.charset.Charset;
 import java.util.HashMap;
@@ -15,7 +17,7 @@ import java.util.Map;
 
 public class testEncryptDecrypt extends CommonAction {
 
-
+    private static final Logger log = LoggerFactory.getLogger(testEncryptDecrypt.class);
 
     Person person = null;
     String aesKey = null;
@@ -42,19 +44,20 @@ public class testEncryptDecrypt extends CommonAction {
         Map<String,String> map = new HashMap<>();
         try {
             encryptBody = buildBody(json,0);
-            System.out.println(encryptBody);
+            log.info(encryptBody);
             par.put("param",encryptBody);
+            log.info("param:"+par);
             String r = HttpUtils.doPost(url,par, "utf-8");
             Gson gson = new Gson();
             map = gson.fromJson(r,map.getClass());
             String result = map.get("result");
             byte[] bodyData = result.getBytes(Charset.forName("UTF-8"));
             String bodyString = decodeByPublicKey(bodyData,0);
-            System.out.println(bodyString);
+            log.info(bodyString);
         } catch (Exception e) {
-            System.out.println(e);
+            log.error("Exception",e);
         } catch (Throwable throwable) {
-            System.out.println(throwable);
+            log.error("Throwable",throwable);
         }
     }
 

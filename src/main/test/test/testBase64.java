@@ -1,12 +1,15 @@
 package test;
 
-import ch.qos.logback.core.net.SyslogOutputStream;
 import com.zmlearn.rsa.code.Base64;
 import org.junit.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.UnsupportedEncodingException;
 
 public class testBase64 {
+
+    private static final Logger log = LoggerFactory.getLogger(testBase64.class);
 
     @Test
     public void EncodeToDecode(){
@@ -19,13 +22,13 @@ public class testBase64 {
 
             byte[] tranforms = Base64.decode(e);
             String tranformStr = new String(tranforms,"utf-8");
-            System.out.println(body);
-            System.out.println(tranformStr);
+            log.info("toDecodeBody: "+body);
+            log.info("decodeBody  : "+tranformStr);
             if (body.equals(tranformStr)){
-                System.out.println("true");
+               log.info("body equals tranforms true");
             }
         } catch (UnsupportedEncodingException e) {
-            e.printStackTrace();
+            log.error("testBase63 UnsupportedEncodingException:",e);
         }
     }
 

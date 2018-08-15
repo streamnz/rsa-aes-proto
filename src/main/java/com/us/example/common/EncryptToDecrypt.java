@@ -1,5 +1,9 @@
 package com.us.example.common;
 
+import com.us.example.common.rsa.MobRSA;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.nio.charset.Charset;
 
 /**
@@ -7,6 +11,7 @@ import java.nio.charset.Charset;
  *
  */
 public class EncryptToDecrypt {
+    private static final Logger log = LoggerFactory.getLogger(EncryptToDecrypt.class);
 
     private static RSAResource rsaResource;
     private static MobRSA mobRSA;
@@ -63,14 +68,14 @@ public class EncryptToDecrypt {
     public static void main(String[] args) throws Throwable {
         String aeskey1 ="adka1232kjkf1222";
         byte[] aeskeyBytes = aeskey1.getBytes(Charset.forName("UTF-8"));
-        System.out.println(aeskeyBytes.length);
+        log.info(""+aeskeyBytes.length);
         byte[] encryptAes = EncryptToDecrypt.rsaEncodeByPublicKey(aeskeyBytes);
         int length = encryptAes.length;
-        System.out.println(length);
+        log.info(""+length);
         byte[] decryptAes = EncryptToDecrypt.rsaDecodeByPrivateKey(encryptAes);
         String decryptAeskey = new String(decryptAes,"utf-8");
-        System.out.println(aeskey1);
-        System.out.println(decryptAeskey);
+        log.info(aeskey1);
+        log.info(decryptAeskey);
     }
 }
 

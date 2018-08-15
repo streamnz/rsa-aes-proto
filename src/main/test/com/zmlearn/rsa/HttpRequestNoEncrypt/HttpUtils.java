@@ -1,5 +1,8 @@
 package com.zmlearn.rsa.HttpRequestNoEncrypt;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
@@ -16,8 +19,6 @@ import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
@@ -28,6 +29,7 @@ import javax.net.ssl.X509TrustManager;
 
 
 public class HttpUtils {
+    public static final Logger log = LoggerFactory.getLogger(HttpUtils.class);
 
     public static final String UTF8 = "utf-8";
     public static final String GBK = "gbk";
@@ -108,8 +110,8 @@ public class HttpUtils {
             }
             param = paramBuf.substring(1);
         }
-        System.out.println("post url:" + connectURL);
-        System.out.println("post data:" + param);
+        log.info("post url:" + connectURL);
+        log.info("post data:" + param);
         byte[] bytes = null;
         ByteArrayOutputStream byteArrayOut = null;
         URL url = null;
@@ -251,9 +253,9 @@ public class HttpUtils {
             HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
             HttpsURLConnection.setDefaultHostnameVerifier(ignoreHostnameVerifier);
         } catch (KeyManagementException ex) {
-            Logger.getLogger(HttpUtils.class.getName()).log(Level.SEVERE, null, ex);
+            log.error("KeyManagementException",ex);
         } catch (NoSuchAlgorithmException ex) {
-            Logger.getLogger(HttpUtils.class.getName()).log(Level.SEVERE, null, ex);
+            log.error("KeyManagementException",ex);
         }
     }
 }

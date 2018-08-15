@@ -189,7 +189,7 @@ public class MobCSStandardCrypter {
         String retStr = "";
         try {
             byte[] aesKeyRSA = defRsaCrypter.encodeByPublicKey(aesKey);
-            System.out.println("aesKeyRSA Len: " + aesKeyRSA.length);
+            log.info("aesKeyRSA Len: " + aesKeyRSA.length);
             byte[] mBytes = new byte[8 + data.length + aesKeyRSA.length];
             ByteBuffer b = ByteBuffer.allocate(4);
             b.putInt(aesKeyRSA.length);
@@ -200,13 +200,13 @@ public class MobCSStandardCrypter {
             System.arraycopy(b.array(), 0, mBytes, 4 + aesKeyRSA.length, 4);
             System.arraycopy(data, 0, mBytes, 8 + aesKeyRSA.length, data.length);
             retStr = Base64.encode(mBytes).replaceAll("\n", "");
-            System.out.println("encrypt success!=====" + retStr);
+            log.info("encrypt success!=====" + retStr);
         } catch (Throwable throwable) {
             throwable.printStackTrace();
         }
 
         //解密
-        System.out.println("decrypt success!=====" + decodeData(retStr, false));
+        log.info("decrypt success!=====" + decodeData(retStr, false));
     }
 }
 

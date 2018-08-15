@@ -11,6 +11,8 @@ import com.zmlearn.rsa.utils.RandomUtils;
 import com.zmlearn.rsa.utils.ZipUtils;
 import org.junit.Before;
 import org.junit.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.net.URLEncoder;
 import java.nio.ByteBuffer;
@@ -19,6 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class testEncrpt  {
+    private static final Logger log = LoggerFactory.getLogger(testEncrpt.class);
 
     Person person = null;
     String aesKey = null;
@@ -39,7 +42,7 @@ public class testEncrpt  {
         PostEntity resp = new PostEntity(url,JSON.toJSONString(person)).invoke(false);
 //			HttpUtils.GetEntity resp = new HttpUtils.GetEntity("http://127.0.0.82/alias/5a17d35b6bebf533e380bc91" , null).invoke();
         String resp1 = resp.getResp();
-        System.out.println(resp1);
+        log.info("resp1: "+resp1);
     }
 
     @Test
@@ -48,9 +51,9 @@ public class testEncrpt  {
         Map<String,String> par = new HashMap<>();
         par.put("param",JSON.toJSONString(person));
         String r = HttpUtils.doPost(url,par, "utf-8");
-        System.out.println("==========");
-        System.out.println(r);
-        System.out.println("==========");
+        log.info("==========");
+        log.info("resp1: "+r);
+        log.info("==========");
     }
 
     @Test
@@ -58,12 +61,12 @@ public class testEncrpt  {
         String url = "http://localhost:8080/string";
         Map<String,String> par = new HashMap<>();
         String buildBody = buildBody((JSON) JSON.toJSON(person));
-        System.out.println(buildBody);
+        log.info(buildBody);
         par.put("param",buildBody);
         String r = HttpUtils.doPost(url,par, "utf-8");
-        System.out.println("==========");
-        System.out.println(r);
-        System.out.println("==========");
+        log.info("==========");
+        log.info("resp: "+r);
+        log.info("==========");
     }
 
     protected String buildBody(JSON json) throws Exception {
@@ -104,7 +107,7 @@ public class testEncrpt  {
         try {
             return EncryptToDecrypt.rsaEncodeByPublicKey(data);
         } catch (Throwable throwable) {
-            System.out.println(throwable);
+            log.error("Throwable:",throwable);
         }
         return null;
     }

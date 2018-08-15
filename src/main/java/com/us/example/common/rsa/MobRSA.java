@@ -1,5 +1,8 @@
 package com.us.example.common.rsa;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -8,6 +11,8 @@ import java.math.BigInteger;
 import java.security.SecureRandom;
 
 public class MobRSA {
+    private static final Logger log = LoggerFactory.getLogger(MobRSA.class);
+    
     private int keySize;
 
     public MobRSA(int keySize) {
@@ -151,15 +156,16 @@ public class MobRSA {
             BigInteger _private = bigIntegers[1];
             BigInteger _modules = bigIntegers[2];
 
-            System.out.println("public=="+_public.toString(16));
-            System.out.println("private=="+_private.toString(16));
-            System.out.println("modules=="+_modules.toString(16));
+            log.info("public=="+_public.toString(16));
+            log.info("private=="+_private.toString(16));
+            log.info("modules=="+_modules.toString(16));
             byte[] bytes = new String("19779ABVCDECSa4a").getBytes();
             byte[] encode = smrsa.encode(bytes, _public, _modules);
             byte[] decode = smrsa.decode(encode, _private, _modules);
-            System.out.println(new String(decode));
+            log.info(new String(decode));
         } catch (Throwable throwable) {
             throwable.printStackTrace();
+            log.error("Throwable",throwable);
         }
     }
 }

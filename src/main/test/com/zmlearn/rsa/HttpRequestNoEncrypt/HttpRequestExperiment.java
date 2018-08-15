@@ -1,9 +1,13 @@
 package com.zmlearn.rsa.HttpRequestNoEncrypt;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.HashMap;
 import java.util.Map;
 
 public class HttpRequestExperiment implements Runnable {
+    private static final Logger log = LoggerFactory.getLogger(HttpRequestExperiment.class);
 
     private Map<String,Object> par = new HashMap<>();
     private String url;
@@ -15,9 +19,9 @@ public class HttpRequestExperiment implements Runnable {
             GetEntity resp = new GetEntity(url,par).invoke();
 //			HttpUtils.GetEntity resp = new HttpUtils.GetEntity("http://127.0.0.1:8082/alias/5a17d35b6bebf533e380bc91" , null).invoke();
             String resp1 = resp.getResp();
-            System.out.println(resp1);
+            log.info(resp1);
         }catch (Exception e){
-            System.out.println(e);
+            log.error("Exception",e);
         }
     }
 

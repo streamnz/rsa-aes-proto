@@ -3,17 +3,21 @@ package com.us.example.service.Impl;
 import com.us.example.bean.Person;
 import com.us.example.dao.PersonRepository;
 import com.us.example.service.DemoService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+
 /**
  * Created by chenghao on 17/1/13.
  */
 @Service
 public class DemoServiceImpl implements DemoService {
+    private static final Logger log = LoggerFactory.getLogger(DemoServiceImpl.class);
 
     @Autowired
     private PersonRepository personRepository;
@@ -31,7 +35,7 @@ public class DemoServiceImpl implements DemoService {
     @Override
     @CacheEvict(value = "people")
     public void remove(Integer id) {
-        System.out.println("删除了id、key为"+id+"的数据缓存");
+        log.info("删除了id、key为"+id+"的数据缓存");
         personRepository.delete(id);
     }
 
