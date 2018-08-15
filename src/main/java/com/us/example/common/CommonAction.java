@@ -6,6 +6,7 @@ import com.us.example.common.code.Base64;
 import com.us.example.common.code.MD5;
 import com.us.example.common.utils.RandomUtils;
 import com.us.example.common.utils.ZipUtils;
+import io.swagger.models.auth.In;
 import org.springframework.util.StringUtils;
 
 import java.net.URLEncoder;
@@ -13,25 +14,16 @@ import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 
 public class CommonAction {
-    /** 请求签名 */
-    protected String sign;
 
-    protected Integer zip;
 
-    protected int contentLength;
 
-    protected String secretKey;
-    protected byte[] secretKeyBytes;
-
-    /** 明文body的三种数据格式 */
-    protected byte[] bodyData;
-    protected String bodyString;
-    protected JSON bodyJson;
-
-    public void decodeBody() throws Throwable {
+    public String decodeBody(byte[] bodyData,Integer zip) throws Throwable {
+        String aesKey = RandomUtils.randomText(16, 16).toLowerCase();
+        byte[] secretKeyBytes = aesKey.getBytes(Charset.forName("UTF-8"));
+        String bodyString;
         if (bodyData == null || bodyData.length < 1) throw new Exception("Decode bodyString data is null");
 
-        bodyData = Base64.decode(this.bodyData, 0, this.bodyData.length, 0);
+        bodyData = Base64.decode(bodyData, 0, bodyData.length, 0);
 
         if (bodyData == null) {
             throw new Exception("Base64 decode is null.");
@@ -52,7 +44,7 @@ public class CommonAction {
         System.arraycopy(bodyData, 4, secretKeyBytes, 0, secretKeyLen);
         secretKeyBytes = EncryptToDecrypt.rsaDecodeByPrivateKey(secretKeyBytes);
         if (secretKeyBytes != null && secretKeyBytes.length > 0){
-            secretKey = new String(secretKeyBytes, Charset.forName("UTF-8"));
+            aesKey = new String(secretKeyBytes, Charset.forName("UTF-8"));
         }
 
         byte[] dataLenBytes = new byte[4];
@@ -80,18 +72,11 @@ public class CommonAction {
             throw new Exception("ungzip data result is null.");
         }
         bodyString = new String(bodyData, Charset.forName("UTF-8")).trim();
+        return bodyString;
     }
 
-    private String base64Result(byte[] bytes) throws Throwable {
-        if (zip != null && zip == 1) {
-            bytes = ZipUtils.gzip(bytes);
-        }
-        AES aes = new AES(secretKeyBytes);
-        byte[] encodeBody = aes.encode(bytes);
-        return Base64.encodeBytes(encodeBody);
-    }
 
-    private String serverSign(String appSecret) {
+    private String serverSign(String appSecret,String bodyString) {
         return MD5.hash(bodyString + appSecret, Charset.forName("UTF-8"));
     }
 
@@ -100,7 +85,7 @@ public class CommonAction {
         return MD5.hash(resultData + appSecret, Charset.forName("UTF-8"));
     }
 
-    public String buildBody(JSON json) throws Exception {
+    public String buildBody(JSON json,Integer zip) throws Exception {
         //LOGGER.info("Request aes key:[" + aesKey + "]");
         String aesKey = RandomUtils.randomText(16, 16).toLowerCase();
         byte[] aesKeyBytes = aesKey.getBytes(Charset.forName("UTF-8"));
@@ -109,7 +94,7 @@ public class CommonAction {
         String jsonStr = JSON.toJSONString(json);
         byte[] body=jsonStr.getBytes("UTF-8");
 
-        if (zip == 1) {
+        if (zip != null && zip == 1) {
             body = ZipUtils.zip(body);
         }
         body = aes.encode(body);
@@ -137,6 +122,51 @@ public class CommonAction {
         String result2 = URLEncoder.encode(result,"UTF-8");
         return result2;
     }
+
+    public String buildResponse(JSON json,Integer zip) throws Exception {
+        String aesKey = RandomUtils.randomText(16, 16).toLowerCase();
+        byte[] aesKeyBytes = aesKey.getBytes(Charset.forName("UTF-8"));
+        AES aes = new AES(aesKeyBytes);
+
+        String jsonStr = JSON.toJSONString(json);
+        byte[] body=jsonStr.getBytes("UTF-8");
+
+        if (zip != null && zip == 1) {
+            body = ZipUtils.zip(body);
+        }
+        body = aes.encode(body);
+        int bodyLen = body.length;
+
+        byte[] encodeAesKeyBytes = encodeByPrivateKey(aesKeyBytes);
+        int encodeAesKeyLen = encodeAesKeyBytes.length;
+
+        byte[] data = new byte[8 + encodeAesKeyLen + bodyLen];
+
+        ByteBuffer b = ByteBuffer.allocate(4);
+        b.putInt(encodeAesKeyLen);
+        System.arraycopy(b.array(), 0, data, 0, 4);
+
+        System.arraycopy(encodeAesKeyBytes, 0, data, 4, encodeAesKeyLen);
+
+        b = ByteBuffer.allocate(4);
+        b.putInt(bodyLen);
+        System.arraycopy(b.array(), 0, data, 4 + encodeAesKeyLen, 4);
+
+        System.arraycopy(body, 0, data, 8 + encodeAesKeyLen, body.length);
+        int length = data.length;
+        String result = Base64.encode(data).replaceAll("\n","");
+        return result;
+    }
+
+    private byte[] encodeByPrivateKey(byte[] aesKeyBytes) {
+        try {
+            return EncryptToDecrypt.rsaEncodeByPrivateKey(aesKeyBytes);
+        } catch (Throwable throwable) {
+            System.out.println(throwable);
+        }
+        return null;
+    }
+
     protected byte[] encode(byte[] data) {
         try {
             return EncryptToDecrypt.rsaEncodeByPublicKey(data);
@@ -144,6 +174,64 @@ public class CommonAction {
             System.out.println(throwable);
         }
         return null;
+    }
+
+    public String decodeByPublicKey(byte[] bytes, Integer zip) throws Throwable {
+        String decodeStr = null;
+        byte[] aesBytes = null;
+        String aesKey = null;
+        if (bytes == null || bytes.length < 1) throw new Exception("Decode bodyString data is null");
+
+        bytes = Base64.decode(bytes, 0, bytes.length, 0);
+
+        if (bytes == null) {
+            throw new Exception("Base64 decode is null.");
+        }
+
+        byte[] secretKeyLenBytes = new byte[4];
+        System.arraycopy(bytes, 0, secretKeyLenBytes, 0, 4);
+        int secretKeyLen = Bytes.toInt(secretKeyLenBytes);
+        if (secretKeyLen < 0) {
+            throw new Exception("AES secret key length less than 0.");
+        }
+
+        if (secretKeyLen >= bytes.length) {
+            throw new Exception("AES secret key length greater than bytes length.");
+        }
+
+        aesBytes = new byte[secretKeyLen];
+        System.arraycopy(bytes, 4, aesBytes, 0, secretKeyLen);
+        aesBytes = EncryptToDecrypt.rsaDecodeByPublicKey(aesBytes);
+        if (aesBytes != null && aesBytes.length > 0){
+            aesKey = new String(aesBytes, Charset.forName("UTF-8"));
+        }
+
+        byte[] dataLenBytes = new byte[4];
+        System.arraycopy(bytes, 4 + secretKeyLen, dataLenBytes, 0, 4);
+        int dataLen = Bytes.toInt(dataLenBytes);
+        if (dataLen < 0) {
+            throw new Exception("Data length less than 0.");
+        }
+
+        if (dataLen >= bytes.length) {
+            throw new Exception("Data length greater than bytes length.");
+        }
+
+        byte[] data = new byte[dataLen];
+        System.arraycopy(bytes, 8 + secretKeyLen, data, 0, dataLen);
+        AES aes = new AES(aesBytes);
+        bytes = aes.decode(data);
+        if (bytes == null || bytes.length < 1) {
+            throw new Exception("Decode data result is null.");
+        }
+        if (zip != null && zip == 1) {
+            bytes = ZipUtils.unzip(bytes);
+        }
+        if (bytes == null || bytes.length < 1) {
+            throw new Exception("ungzip data result is null.");
+        }
+        decodeStr = new String(bytes, Charset.forName("UTF-8")).trim();
+        return decodeStr;
     }
 
 

@@ -6,7 +6,7 @@ import javax.persistence.Table;
 import java.io.Serializable;
 
 /**
- * Created by chenghao on 17/1/13.
+ * Created by chenghao .
  */
 @Entity
 @Table(name = "person")

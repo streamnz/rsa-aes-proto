@@ -104,7 +104,7 @@ public class MobRSACrypter {
 
     public static void main(String[] args) throws Exception {
         MobRSACrypter rsa = new MobRSACrypter();
-        String text = "mob通用工具类（新） – Edit";
+        String text = "测试加密内容字符串！@@#￥%…………&&***（（）——+";
         byte[] source = text.getBytes("UTF-8");
         byte[] cryptBytes = rsa.encodeByPublicKey(source);
         System.out.println(Hex.encode(cryptBytes));

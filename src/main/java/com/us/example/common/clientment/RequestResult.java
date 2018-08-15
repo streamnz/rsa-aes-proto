@@ -3,12 +3,6 @@ package com.us.example.common.clientment;
 
 import com.alibaba.fastjson.JSON;
 
-/**
- * Date: 2017/9/19
- * Time: 15:46
- *
- * @author luob
- */
 public class RequestResult {
     private String secret;
     private String result;

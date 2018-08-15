@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/springboot-Cache.iml" filepath="$PROJECT_DIR$/springboot-Cache.iml" />
+      <module fileurl="file://$PROJECT_DIR$/springboot-Encrypt.iml" filepath="$PROJECT_DIR$/springboot-Encrypt.iml" />
     </modules>
   </component>
 </project>

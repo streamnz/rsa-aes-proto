@@ -57,10 +57,9 @@ public class testEncryptDemo extends CommonAction {
         String getTranform = tranform;
 
         byte[] decodeTranform = getTranform.getBytes("utf-8");
-        bodyData = decodeTranform;
+        byte[] bodyData = decodeTranform;
 
-        decodeBody();
-
+        String bodyString = decodeBody(bodyData,0);
         System.out.println("decodeBodyString:"+bodyString);
 
     }

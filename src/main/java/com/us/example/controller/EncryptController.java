@@ -29,21 +29,21 @@ public class EncryptController extends CommonAction {
     @ResponseBody
     public String decodeString(@RequestParam String param){
         String encryptBody = null;
+        Map<String,String> result = new HashMap<>();
         try {
-            bodyData= param.getBytes("utf-8");
+            byte[] bodyData= param.getBytes("utf-8");
             System.out.println("param: "+param);
-            decodeBody();
+            String bodyString = decodeBody(bodyData,0);
             System.out.println("decodeBodyString:"+bodyString);
-            Person person = JSON.parseObject(bodyString,Person.class);
-            Map<String,Object> result = new HashMap<>();
-            result.put("person",person);
-            result.put("result","传回的加密参数");
-            JSON json = (JSON) JSON.toJSON(result);
-            encryptBody = buildBody(json);
-
+            Map<String,Object> par = new HashMap<>();
+            par.put("getFromClient",bodyString);
+            par.put("response",200);
+            JSON json = (JSON) JSON.toJSON(par);
+            encryptBody = buildResponse(json,0);
+            result.put("result",encryptBody);
         } catch (Throwable throwable) {
             log.error("======decode error======");
         }
-        return encryptBody;
+        return  JSON.toJSONString(result);
     }
 }
