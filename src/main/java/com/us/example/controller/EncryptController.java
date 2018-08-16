@@ -1,7 +1,6 @@
 package com.us.example.controller;
 
 import com.alibaba.fastjson.JSON;
-import com.us.example.bean.Person;
 import com.us.example.common.CommonAction;
 import com.us.example.service.DemoService;
 import io.swagger.annotations.Api;
