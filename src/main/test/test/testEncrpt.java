@@ -9,10 +9,9 @@ import com.zmlearn.rsa.code.Base64;
 import com.zmlearn.rsa.rsa.EncryptToDecrypt;
 import com.zmlearn.rsa.utils.RandomUtils;
 import com.zmlearn.rsa.utils.ZipUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.Before;
 import org.junit.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.net.URLEncoder;
 import java.nio.ByteBuffer;
@@ -20,8 +19,8 @@ import java.nio.charset.Charset;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 public class testEncrpt  {
-    private static final Logger log = LoggerFactory.getLogger(testEncrpt.class);
 
     Person person = null;
     String aesKey = null;

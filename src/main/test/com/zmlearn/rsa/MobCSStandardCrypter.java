@@ -5,8 +5,7 @@ import com.zmlearn.rsa.code.Base64;
 import com.zmlearn.rsa.code.Hex;
 import com.zmlearn.rsa.rsa.MobRSACrypter;
 import com.zmlearn.rsa.utils.ZipUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
 import java.io.UnsupportedEncodingException;
@@ -14,17 +13,14 @@ import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 
 /**
- * Mob 客户端服务端标准加密工具
+ * 客户端服务端标准加密工具
  * 1、客户端使用RSA加密AES秘钥，通过AES秘钥再加密文本
  * 2、服务端使用客户端的秘钥加密文本
- * Date: 2017/8/2
- * Time: 18:25
  *
- * @author linrb
  */
+@Slf4j
 public class MobCSStandardCrypter {
 
-    private static final Logger log = LoggerFactory.getLogger(MobCSStandardCrypter.class);
     //默认RSA秘钥加解密工具
     private static MobRSACrypter defRsaCrypter = new MobRSACrypter();
 

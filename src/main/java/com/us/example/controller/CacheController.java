@@ -10,8 +10,7 @@ import com.us.example.common.utils.ZipUtils;
 import com.us.example.service.DemoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,13 +20,13 @@ import java.io.InputStream;
 import java.nio.charset.Charset;
 
 /**
- * Created by chenghao on 17/1/13.
+ * Created by chenghao .
  */
 @RestController
 @Api(value = "cache", description = "操作缓存接口")
+@Slf4j
 public class CacheController{
 
-    private static final Logger log = LoggerFactory.getLogger(CacheController.class);
 
     @Autowired
     private DemoService demoService;

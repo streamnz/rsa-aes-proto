@@ -1,15 +1,14 @@
 package test;
 
 import com.zmlearn.rsa.code.Base64;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.UnsupportedEncodingException;
 
+@Slf4j
 public class testBase64 {
 
-    private static final Logger log = LoggerFactory.getLogger(testBase64.class);
 
     @Test
     public void EncodeToDecode(){

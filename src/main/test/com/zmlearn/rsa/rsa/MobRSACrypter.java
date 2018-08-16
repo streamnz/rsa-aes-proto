@@ -8,11 +8,8 @@ import org.slf4j.LoggerFactory;
 import java.math.BigInteger;
 
 /**
- * Mob客户端服务端标准加解密工具
- * Date: 2017/8/2
- * Time: 17:26
+ * 客户端服务端标准加解密工具
  *
- * @author linrb
  */
 public class MobRSACrypter {
     private static final Logger log = LoggerFactory.getLogger(EncryptIntecepter.class);

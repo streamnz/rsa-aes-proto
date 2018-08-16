@@ -9,9 +9,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 /**
- * SHA1算法 2010-8-4上午11:41:05 SHA1
- *
- * @author lamfire
+ * SHA1算法
+
  */
 public class SHA1 implements Hash{
 

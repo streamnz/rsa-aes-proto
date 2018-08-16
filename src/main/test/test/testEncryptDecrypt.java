@@ -6,19 +6,18 @@ import com.us.example.bean.Person;
 import com.us.example.common.CommonAction;
 import com.zmlearn.rsa.HttpRequestNoEncrypt.HttpUtils;
 import com.zmlearn.rsa.utils.RandomUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.Before;
 import org.junit.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.util.StringUtils;
 
 import java.nio.charset.Charset;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 public class testEncryptDecrypt extends CommonAction {
 
-    private static final Logger log = LoggerFactory.getLogger(testEncryptDecrypt.class);
 
     Person person = null;
     String aesKey = null;

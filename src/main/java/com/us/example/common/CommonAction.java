@@ -8,18 +8,15 @@ import com.us.example.common.utils.RandomUtils;
 import com.us.example.common.utils.ZipUtils;
 import com.us.example.constent.HttpResponseEnum;
 import com.us.example.exception.EncryptException;
-import io.swagger.models.auth.In;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
 import java.net.URLEncoder;
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 
+@Slf4j
 public class CommonAction {
-
-    private static final Logger log = LoggerFactory.getLogger(CommonAction.class);
 
 
     public String decodeBody(byte[] bodyData,Integer zip) throws EncryptException {
@@ -88,7 +85,6 @@ public class CommonAction {
     }
 
     public String buildBody(JSON json,Integer zip) throws Exception {
-        //LOGGER.info("Request aes key:[" + aesKey + "]");
         String aesKey = RandomUtils.randomText(16, 16).toLowerCase();
         byte[] aesKeyBytes = aesKey.getBytes(Charset.forName("UTF-8"));
         AES aes = new AES(aesKeyBytes);

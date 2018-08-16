@@ -5,10 +5,7 @@ import com.us.example.exception.EncryptException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.*;
 import java.math.BigInteger;
 import java.security.SecureRandom;
 
@@ -64,25 +61,32 @@ public class MobRSA {
         return keys;
     }
 
-    public byte[] encode(byte[] source, BigInteger key, BigInteger modulus) throws Exception {
+    public byte[] encode(byte[] source, BigInteger key, BigInteger modulus) throws EncryptException  {
         int blockSize = keySize / 8;
         int inBlockSize = blockSize - 11;
         int offSet = 0;
+
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         DataOutputStream dos = new DataOutputStream(baos);
-        while (source.length > offSet) {
-            int inputLen = Math.min(source.length - offSet, inBlockSize);
-            byte[] cache = encodeBlock(source, offSet, inputLen, key, modulus, blockSize);
-            dos.writeInt(cache.length);
-            dos.write(cache);
-            offSet += inputLen;
+        try{
+            while (source.length > offSet) {
+                int inputLen = Math.min(source.length - offSet, inBlockSize);
+                byte[] cache = encodeBlock(source, offSet, inputLen, key, modulus, blockSize);
+                dos.writeInt(cache.length);
+                dos.write(cache);
+                offSet += inputLen;
+            }
+            dos.close();
+        }catch (EncryptException e){
+            log.error(e.getMsg());
+        } catch (IOException e){
+            log.error(e.getMessage());
         }
-        dos.close();
         return baos.toByteArray();
     }
 
     private byte[] encodeBlock(byte[] bytes, int offset, int len, BigInteger key, BigInteger modulus,
-                               int blockSize) throws Exception {
+                               int blockSize) throws EncryptException {
         byte[] source = bytes;
         if(bytes.length != len || offset != 0) {
             source = new byte[len];
@@ -92,7 +96,7 @@ public class MobRSA {
         byte[] padding = paddingBlock(source, blockSize);
         BigInteger message = new BigInteger(padding);
         if(message.compareTo(modulus) > 0){
-            throw new Exception("the message must be smaller than the modulue");
+            throw new EncryptException(HttpResponseEnum.MOBRSA_ENCODEBLOCK,"the message must be smaller than the modulue");
         }
 
         // 加密，计算 (message ^ key) % modulus
@@ -100,9 +104,9 @@ public class MobRSA {
         return encrypt.toByteArray();
     }
 
-    private byte[] paddingBlock(byte[] source, int blockSize) throws Exception {
+    private byte[] paddingBlock(byte[] source, int blockSize) throws EncryptException {
         if(source.length > (blockSize - 1)) {
-            throw new Exception("Message too large");
+            throw new EncryptException(HttpResponseEnum.MOBRSA_PADDINGBLOCK,"Message too large");
         }
         byte[] padding = new byte[blockSize];
         padding[0] = 1;

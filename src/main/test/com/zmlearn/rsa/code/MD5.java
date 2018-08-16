@@ -9,9 +9,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 /**
- * MD5工具类 2010-8-6上午10:40:51 MD5
+ * MD5工具类
  *
- * @author lamfire
  */
 public class MD5 implements Hash {
     private static final MD5 instance = new MD5();

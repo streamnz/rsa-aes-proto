@@ -3,8 +3,7 @@ package com.us.example.interceptor;
 import com.alibaba.fastjson.JSON;
 import com.us.example.common.CommonAction;
 import com.us.example.constent.HttpResponseEnum;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -18,9 +17,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Component
+@Slf4j
 public class EncryptIntecepter extends CommonAction implements HandlerInterceptor  {
 
-    private static final Logger log = LoggerFactory.getLogger(EncryptIntecepter.class);
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object o) throws Exception {
         String param = request.getParameter("param");
@@ -28,10 +27,9 @@ public class EncryptIntecepter extends CommonAction implements HandlerIntercepto
         String sign = request.getHeader("sign");
         String zipStr = request.getHeader("zip");
         Integer zip = 0;
-        log.info(param);
         try {
             byte[] bodyData= param.getBytes("utf-8");
-            log.info("param"+param);
+            log.info("param: "+param);
             if (!StringUtils.isEmpty(zipStr) && 1 == Integer.parseInt(zipStr)){
                 zip = 1 ;
             }

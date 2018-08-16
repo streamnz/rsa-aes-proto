@@ -18,7 +18,13 @@ public enum  HttpResponseEnum {
     UNZIP_EXCEPTION("509","解压数据异常"),
     UNZIP_IO_EXCEPTION("510","解压IO异常"),
     UNZIP_DATA_NULL("511","解压后数据为空异常"),
+
     MOBRSA_DECODE("512","MOBRsa decode 方法异常"),
+    MOBRSA_ENCODEBLOCK("513","MOBRsa encode 方法异常"),
+    MOBRSA_PADDINGBLOCK("514","MOBRsa paddingblock 异常"),
+
+
+
 
     UNKNOWN_EXCEPTION_IN_SERVER("50111","服务器端未知异常"),
 

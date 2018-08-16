@@ -8,7 +8,7 @@ import org.springframework.context.annotation.ComponentScan;
 import static org.springframework.boot.SpringApplication.*;
 
 /**
- * Created by chenghao on 17/1/13.
+ * Created by chenghao .
  */
 
 @ComponentScan(basePackages ="com.us.example")

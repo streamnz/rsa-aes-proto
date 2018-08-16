@@ -6,10 +6,6 @@ import java.math.BigInteger;
 
 /**
  * RSA秘钥资源
- * Date: 2017/8/23
- * Time: 21:35
- *
- * @author luob
  */
 public class RSAResource {
 

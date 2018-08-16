@@ -9,16 +9,17 @@ import com.us.example.common.utils.HttpClient;
 import com.us.example.common.utils.HttpsClient;
 import com.us.example.common.utils.RandomUtils;
 import com.us.example.common.utils.ZipUtils;
-import org.apache.log4j.Logger;
+import com.us.example.exception.EncryptException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 
+@Slf4j
 public class ClientExperiment {
 
-    protected static final Logger LOGGER = Logger.getLogger(ClientExperiment.class);
 
     protected Integer zip = 0;
     private String path = "http://localhost"; //production  "http://api.im.mob.com"
@@ -27,7 +28,7 @@ public class ClientExperiment {
     protected byte[] aesKeyBytes;
 
 
-    protected RequestResult httpRequest(String url, JSON json) throws Throwable {
+    protected RequestResult httpRequest(String url, JSON json) throws Throwable  {
         HttpClient client = new HttpClient();
         RequestResult requestResult = new RequestResult();
         try {
@@ -51,16 +52,16 @@ public class ClientExperiment {
                 String zip = client.getResponseHeader("zip");
                 String result = client.readAsString();
                 result = decodeData(result, StringUtils.isEmpty(zip) ? 0 : Integer.parseInt(zip));
-                LOGGER.info("--success:[" + url + "]-->[" + responseCode + "][" + result + "]");
+                log.info("--success:[" + url + "]-->[" + responseCode + "][" + result + "]");
                 requestResult.setResult(result);
                 return requestResult;
             } else {
                 InputStream inputStream = client.getInputStream();
-                LOGGER.info("--failure:[" + url + "]-->[" + responseCode + "][" + client.getResponseMessage() + "]");
+                log.info("--failure:[" + url + "]-->[" + responseCode + "][" + client.getResponseMessage() + "]");
                 return null;
             }
         } catch (Exception e) {
-            LOGGER.error(e);
+            log.error("httpRequest exception",e);
             return null;
         } finally {
             client.close();
@@ -90,21 +91,21 @@ public class ClientExperiment {
                 String zip = client.getResponseHeader("zip");
                 String result = client.readAsString();
                 result = decodeData(result, StringUtils.isEmpty(zip) ? 0 : Integer.parseInt(zip));
-                LOGGER.info("--success:[" + url + "]-->[" + responseCode + "][" + result + "]");
+                log.info("--success:[" + url + "]-->[" + responseCode + "][" + result + "]");
                 requestResult.setResult(result);
                 return requestResult;
             } else {
-                LOGGER.info("--failure:[" + url + "]-->[" + responseCode + "][" + client.getResponseMessage() + "]");
+                log.info("--failure:[" + url + "]-->[" + responseCode + "][" + client.getResponseMessage() + "]");
                 return null;
             }
         } catch (Exception e) {
-            LOGGER.error(e);
+            log.error("httpRequest exception",e);
             return null;
         }
     }
 
     protected byte[] buildBody(JSON json) throws Exception {
-        //LOGGER.info("Request aes key:[" + aesKey + "]");
+        //log.info("Request aes key:[" + aesKey + "]");
         AES aes = new AES(aesKeyBytes);
 
         String jsonStr = JSON.toJSONString(json);
@@ -167,8 +168,8 @@ public class ClientExperiment {
     protected byte[] encode(byte[] data) {
         try {
             return EncryptToDecrypt.rsaEncodeByPublicKey(data);
-        } catch (Throwable throwable) {
-            LOGGER.error(throwable);
+        } catch (EncryptException e) {
+            log.error(e.getMsg());
             return null;
         }
     }
@@ -176,8 +177,8 @@ public class ClientExperiment {
     protected byte[] rsaDecode(byte[] data) {
         try {
             return EncryptToDecrypt.rsaDecodeByPublicKey(data);
-        } catch (Throwable throwable) {
-            LOGGER.error(throwable);
+        } catch (EncryptException e) {
+            log.error(e.getMsg());
             return null;
         }
     }

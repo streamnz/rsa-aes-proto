@@ -8,9 +8,6 @@ import java.util.NoSuchElementException;
 
 /**
  * Created with IntelliJ IDEA.
- * User: linfan
- * Date: 15-9-9
- * Time: 下午12:21
  * To change this template use File | Settings | File Templates.
  */
 public class FileLineIterator implements Iterator<String> {

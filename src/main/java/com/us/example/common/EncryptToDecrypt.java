@@ -48,7 +48,7 @@ public class EncryptToDecrypt {
      * @return 解密后的 byte[]
      * @throws Throwable
      */
-    public static byte[] rsaDecodeByPublicKey(byte[] source) throws Throwable {
+    public static byte[] rsaDecodeByPublicKey(byte[] source) throws EncryptException {
         return mobRSA.decode(source, rsaResource.getBigPublicKey(), rsaResource.getBigModule());
     }
 
@@ -59,7 +59,7 @@ public class EncryptToDecrypt {
      * @return 解密后的 byte[]
      * @throws Throwable
      */
-    public static byte[] rsaEncodeByPublicKey(byte[] source) throws Throwable {
+    public static byte[] rsaEncodeByPublicKey(byte[] source) throws EncryptException {
         return mobRSA.encode(source, rsaResource.getBigPublicKey(), rsaResource.getBigModule());
     }
 

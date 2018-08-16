@@ -11,10 +11,7 @@ import java.util.regex.Pattern;
 
 /**
  * 常用正则表达式工具类
- * Date: 2017/8/23
- * Time: 22:23
  *
- * @author luob
  */
 public class PatternUtils {
 

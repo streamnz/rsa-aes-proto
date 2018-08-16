@@ -10,7 +10,7 @@ import springfox.documentation.spring.web.plugins.Docket;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
 /**
- * Created by chenpeng on 2017/2/28.
+ * Created by chenpeng .
  * Swagger2配置
  */
 @Configuration
