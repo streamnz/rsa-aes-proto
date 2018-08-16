@@ -78,14 +78,9 @@ public class CommonAction {
         return bodyString;
     }
 
-
-    private String serverSign(String appSecret,String bodyString) {
-        return MD5.hash(bodyString + appSecret, Charset.forName("UTF-8"));
-    }
-
-    private String resultSign(String resultData, String appSecret) {
+    public String sign(String resultData) {
         if (StringUtils.isEmpty(resultData)) return null;
-        return MD5.hash(resultData + appSecret, Charset.forName("UTF-8"));
+        return MD5.hash(resultData, Charset.forName("UTF-8"));
     }
 
     public String buildBody(JSON json,Integer zip) throws Exception {

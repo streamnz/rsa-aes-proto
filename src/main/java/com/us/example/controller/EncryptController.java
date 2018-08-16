@@ -8,8 +8,10 @@ import io.swagger.annotations.ApiOperation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -20,25 +22,34 @@ public class EncryptController extends CommonAction {
 
     private static final Logger log = LoggerFactory.getLogger(EncryptController.class);
 
-    @Autowired
-    private DemoService demoService;
-
     @RequestMapping(value = "/param",method = RequestMethod.POST)
     @ApiOperation(nickname = "param",value = "string",notes = "")
     @ResponseBody
-    public String decodeString(@RequestParam String param){
+    public String decodeString(@RequestParam String param, HttpServletRequest request){
         String encryptBody = null;
         Map<String,String> result = new HashMap<>();
+        String sign = request.getHeader("sign");
+        String zipStr = request.getHeader("zip");
+        Integer zip = 0;
         try {
             byte[] bodyData= param.getBytes("utf-8");
             log.info("param"+param);
-            String bodyString = decodeBody(bodyData,0);
+            if (!StringUtils.isEmpty(zipStr) && 1 == Integer.parseInt(zipStr)){
+                zip = 1 ;
+            }
+            String bodyString = decodeBody(bodyData,zip);
+            String checkSign = sign(bodyString);
+            if (StringUtils.isEmpty(sign) || StringUtils.isEmpty(checkSign) || !sign.equals(checkSign) ){
+                result.put("response","501");
+                result.put("message","签名错误");
+                return  JSON.toJSONString(result);
+            }
             log.info("decodeBodyString"+bodyString);
             Map<String,Object> par = new HashMap<>();
             par.put("getFromClient",bodyString);
             par.put("response",200);
             JSON json = (JSON) JSON.toJSON(par);
-            encryptBody = buildResponse(json,0);
+            encryptBody = buildResponse(json,zip);
             result.put("result",encryptBody);
             log.info("response json: "+JSON.toJSONString(result));
         } catch (Throwable throwable) {

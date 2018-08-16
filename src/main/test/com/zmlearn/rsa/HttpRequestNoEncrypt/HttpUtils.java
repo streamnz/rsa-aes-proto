@@ -2,6 +2,7 @@ package com.zmlearn.rsa.HttpRequestNoEncrypt;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.util.StringUtils;
 
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
@@ -87,9 +88,11 @@ public class HttpUtils {
         return null;
     }
 
-    public static String doPostSSL(String connectURL, Map<String, String> params, String charset) throws MalformedURLException, IOException, UnsupportedEncodingException {
+
+
+    public static String doPostSSL(String connectURL, Map<String, String> params,Integer zip,String sign, String charset) throws MalformedURLException, IOException, UnsupportedEncodingException {
         _ignoreSSL();
-        return doPost(connectURL, params, charset);
+        return doPost(connectURL, params,zip,sign, charset);
     }
 
     /**
@@ -99,17 +102,9 @@ public class HttpUtils {
      * @param charset
      * @return
      */
-    public static String doPost(String connectURL, Map<String, String> params, String charset) {
+    public static String doPost(String connectURL, Map<String, String> params,Integer zip, String sign,String charset) {
         String param = "";
-        if (params != null && !params.isEmpty()) {
-            StringBuffer paramBuf = new StringBuffer();
-            for (Iterator<String> it = params.keySet().iterator(); it.hasNext(); ) {
-                String key = it.next();
-                String value = params.get(key);
-                paramBuf.append("&").append(key).append("=").append(value);
-            }
-            param = paramBuf.substring(1);
-        }
+        param = stitchingParams(params, param);
         log.info("post url:" + connectURL);
         log.info("post data:" + param);
         byte[] bytes = null;
@@ -123,15 +118,18 @@ public class HttpUtils {
 
             httpPost = (HttpURLConnection) url.openConnection();
             httpPost.setRequestMethod("POST");
-//            httpPost.setRequestProperty("server","Apache-Coyote/1.1");
+            if (!StringUtils.isEmpty(sign)){
+                httpPost.setRequestProperty("sign",sign);
+            }
+            if (zip != null){
+                httpPost.setRequestProperty("zip", String.valueOf(zip));
+            }
             httpPost.setDoInput(true);
             httpPost.setDoOutput(true);
             httpPost.setUseCaches(false);
             httpPost.setConnectTimeout(CONNECT_TIMEOUT);
             httpPost.setReadTimeout(READ_TIMEOUT);
 //            httpPost.setRequestProperty("Content-Type", "multipart/form-data");
-//            httpPost.setRequestProperty("Content-Type", "text/plain;charset=UTF-8");
-//            httpPost.setRequestProperty("Content-Type", "text/plain;charset=UTF-8");
 
             httpPost.connect();
             out = httpPost.getOutputStream();
@@ -163,6 +161,78 @@ public class HttpUtils {
         return null;
     }
 
+    private static String stitchingParams(Map<String, String> params, String param) {
+        if (params != null && !params.isEmpty()) {
+            StringBuffer paramBuf = new StringBuffer();
+            for (Iterator<String> it = params.keySet().iterator(); it.hasNext(); ) {
+                String key = it.next();
+                String value = params.get(key);
+                paramBuf.append("&").append(key).append("=").append(value);
+            }
+            param = paramBuf.substring(1);
+        }
+        return param;
+    }
+
+
+    /**
+     * post请求数据
+     *
+     * @param connectURL
+     * @param charset
+     * @return
+     */
+    public static String doPost(String connectURL, Map<String, String> params, String charset) {
+        String param = "";
+        param = stitchingParams(params, param);
+        log.info("post url:" + connectURL);
+        log.info("post data:" + param);
+        byte[] bytes = null;
+        ByteArrayOutputStream byteArrayOut = null;
+        URL url = null;
+        HttpURLConnection httpPost = null;
+        OutputStream out = null;
+        BufferedInputStream in = null;
+        try {
+            url = new URL(connectURL);
+            httpPost = (HttpURLConnection) url.openConnection();
+            httpPost.setRequestMethod("POST");
+            httpPost.setDoInput(true);
+            httpPost.setDoOutput(true);
+            httpPost.setUseCaches(false);
+            httpPost.setConnectTimeout(CONNECT_TIMEOUT);
+            httpPost.setReadTimeout(READ_TIMEOUT);
+            httpPost.setRequestProperty("Content-Type", "multipart/form-data");
+
+            httpPost.connect();
+            out = httpPost.getOutputStream();
+            out.write(param.getBytes(charset));
+            out.flush();
+
+            try {
+                in = new BufferedInputStream(httpPost.getInputStream());
+            } catch (IOException e) {
+                in = new BufferedInputStream(httpPost.getErrorStream());
+            }
+
+            byteArrayOut = new ByteArrayOutputStream();
+            byte[] buf = new byte[512];
+            int l = 0;
+            while ((l = in.read(buf)) != -1) {
+                byteArrayOut.write(buf, 0, l);
+            }
+            bytes = byteArrayOut.toByteArray();
+            return new String(bytes, charset);
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            close(byteArrayOut);
+            close(in);
+            close(out);
+            close(httpPost);
+        }
+        return null;
+    }
     /**
      * Get请求数据
      *

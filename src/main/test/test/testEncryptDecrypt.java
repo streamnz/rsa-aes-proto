@@ -10,6 +10,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.util.StringUtils;
 
 import java.nio.charset.Charset;
 import java.util.HashMap;
@@ -40,20 +41,28 @@ public class testEncryptDecrypt extends CommonAction {
         par.put("key2","value2");
         par.put("key3", JSON.toJSONString(person));
         JSON json = (JSON) JSON.toJSON(par);
+//        String sign =  sign(JSON.toJSONString(par));
+        String sign = "123";
         String encryptBody = null;
         Map<String,String> map = new HashMap<>();
+        Integer zip = 1;
         try {
-            encryptBody = buildBody(json,0);
+            encryptBody = buildBody(json,zip);
             log.info(encryptBody);
             par.put("param",encryptBody);
             log.info("param:"+par);
-            String r = HttpUtils.doPost(url,par, "utf-8");
+            String r = HttpUtils.doPost(url,par,zip,sign,"utf-8");
             Gson gson = new Gson();
             map = gson.fromJson(r,map.getClass());
-            String result = map.get("result");
-            byte[] bodyData = result.getBytes(Charset.forName("UTF-8"));
-            String bodyString = decodeByPublicKey(bodyData,0);
-            log.info(bodyString);
+            String response = map.get("response");
+            if (!StringUtils.isEmpty(response) && "200".equals(response)){
+                String result = map.get("result");
+                byte[] bodyData = result.getBytes(Charset.forName("UTF-8"));
+                String bodyString = decodeByPublicKey(bodyData,zip);
+                log.info(bodyString);
+            }else {
+                log.info(JSON.toJSONString(map));
+            }
         } catch (Exception e) {
             log.error("Exception",e);
         } catch (Throwable throwable) {
