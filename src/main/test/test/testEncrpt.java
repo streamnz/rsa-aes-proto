@@ -38,10 +38,8 @@ public class testEncrpt  {
         String url = "http://localhost:8080/put";
         Map<String,String> par = new HashMap<>();
         par.put("param",JSON.toJSONString(person));
-        PostEntity resp = new PostEntity(url,JSON.toJSONString(person)).invoke(false);
-//			HttpUtils.GetEntity resp = new HttpUtils.GetEntity("http://127.0.0.82/alias/5a17d35b6bebf533e380bc91" , null).invoke();
-        String resp1 = resp.getResp();
-        log.info("resp1: "+resp1);
+        String r = HttpUtils.doPost(url,par, "utf-8");
+        log.info("resp: "+r);
     }
 
 

@@ -73,7 +73,6 @@ public class PostEntity {
             if(!useGzip) {
                 httpPost.setEntity(new StringEntity(this.data, "UTF-8"));
             }else {
-                httpPost.setHeader("Content-Encoding", "gzip");
 //                httpPost.setHeader("Transfer-Encoding", "chunked");
                 ByteArrayOutputStream originalContent = new ByteArrayOutputStream();
                 originalContent
@@ -83,9 +82,9 @@ public class PostEntity {
                 GZIPOutputStream gzipOut = new GZIPOutputStream(baos);
                 originalContent.writeTo(gzipOut);
                 gzipOut.finish();
-
-                httpPost.setEntity((new ByteArrayEntity(baos
-                        .toByteArray(), org.apache.http.entity.ContentType.TEXT_PLAIN)));
+//
+//                httpPost.setEntity((new ByteArrayEntity(baos
+//                        .toByteArray(), org.apache.http.entity.ContentType.TEXT_PLAIN)));
 
             }
 
