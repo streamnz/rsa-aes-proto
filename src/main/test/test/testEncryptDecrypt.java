@@ -41,8 +41,8 @@ public class testEncryptDecrypt extends CommonAction {
         par.put("key2","value2");
         par.put("key3", JSON.toJSONString(person));
         JSON json = (JSON) JSON.toJSON(par);
-        String sign =  sign(JSON.toJSONString(par));
-//        String sign = "123";
+//        String sign =  sign(JSON.toJSONString(par));
+        String sign = "123";
         String encryptBody = null;
         Map<String,String> map = new HashMap<>();
         Integer zip = 1;

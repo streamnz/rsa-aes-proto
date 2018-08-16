@@ -36,8 +36,8 @@ public class HttpUtils {
     public static final String GBK = "gbk";
     public static final String GB2312 = "gb2312";
     public static final String ISO88591 = "ISO-8859-1";
-    public static int READ_TIMEOUT = 30000;
-    public static int CONNECT_TIMEOUT = 30000;
+    public static int READ_TIMEOUT = 100000;
+    public static int CONNECT_TIMEOUT = 100000;
 
     /**
      * post请求数据

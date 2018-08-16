@@ -1,10 +1,9 @@
 package com.us.example.common;
 
 import com.us.example.common.rsa.MobRSA;
+import com.us.example.exception.EncryptException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.nio.charset.Charset;
 
 /**
  * 加密解密
@@ -27,7 +26,7 @@ public class EncryptToDecrypt {
      * @return 解密后的 byte[]
      * @throws Throwable
      */
-    public static byte[] rsaDecodeByPrivateKey(byte[] source) throws Throwable {
+    public static byte[] rsaDecodeByPrivateKey(byte[] source) throws EncryptException {
         return mobRSA.decode(source, rsaResource.getBigPrivateKey(), rsaResource.getBigModule());
     }
 

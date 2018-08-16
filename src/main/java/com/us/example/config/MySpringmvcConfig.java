@@ -14,6 +14,6 @@ public class MySpringmvcConfig extends WebMvcConfigurerAdapter{
 
     @Override
     public void addInterceptors(InterceptorRegistry registry){
-        registry.addInterceptor(encryptIntecepter).addPathPatterns("/put");
+        registry.addInterceptor(encryptIntecepter).addPathPatterns("/**");
     }
 }

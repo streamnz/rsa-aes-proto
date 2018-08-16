@@ -2,12 +2,14 @@ package com.us.example.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.us.example.common.CommonAction;
+import com.us.example.constent.HttpResponseEnum;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.util.StringUtils;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.HashMap;
@@ -22,40 +24,23 @@ public class EncryptController extends CommonAction {
 
     @RequestMapping(value = "/param",method = RequestMethod.POST)
     @ApiOperation(nickname = "param",value = "string",notes = "")
-    @ResponseBody
-    public String decodeString(@RequestParam String param, HttpServletRequest request){
-        String encryptBody = null;
-        Map<String,String> result = new HashMap<>();
-        String sign = request.getHeader("sign");
-        String zipStr = request.getHeader("zip");
-        Integer zip = 0;
+    public void decodeString(HttpServletRequest request){
         try {
-            byte[] bodyData= param.getBytes("utf-8");
-            log.info("param"+param);
-            if (!StringUtils.isEmpty(zipStr) && 1 == Integer.parseInt(zipStr)){
-                zip = 1 ;
-            }
-            String bodyString = decodeBody(bodyData,zip);
-            String checkSign = sign(bodyString);
-            if (StringUtils.isEmpty(sign) || StringUtils.isEmpty(checkSign) || !sign.equals(checkSign) ){
-                result.put("code","501");
-                result.put("message","签名错误");
-                return  JSON.toJSONString(result);
-            }
-            log.info("decodeBodyString"+bodyString);
+            //get params in Jsonform,cast to the type u need
+            String params = (String) request.getAttribute("params");
+
+            String bodyString = params;
             Map<String,Object> par = new HashMap<>();
             par.put("getFromClient",bodyString);
-            par.put("add in server randomly ",200);
-            JSON json = (JSON) JSON.toJSON(par);
-            encryptBody = buildResponse(json,zip);
-            result.put("code","200");
-            result.put("message",encryptBody);
-           log.info("response json: "+JSON.toJSONString(result));
+            par.put("add in server randomly ",20030300);
+            String msgBeforeEncrypt =  JSON.toJSONString(par);
+
+            request.setAttribute("code", HttpResponseEnum.SUCCESS_TO_DECRYPT.getVal());
+            request.setAttribute("message",msgBeforeEncrypt);
         } catch (Throwable throwable) {
             log.error("======decode error======");
-            result.put("code","200");
-            result.put("message",encryptBody);
+            request.setAttribute("code",HttpResponseEnum.UNKNOWN_EXCEPTION_IN_SERVER.getVal());
+            request.setAttribute("message",HttpResponseEnum.UNKNOWN_EXCEPTION_IN_SERVER.getDesc()+"ACTION");
         }
-        return  JSON.toJSONString(result);
     }
 }

@@ -6,6 +6,8 @@ import com.us.example.common.code.Base64;
 import com.us.example.common.code.MD5;
 import com.us.example.common.utils.RandomUtils;
 import com.us.example.common.utils.ZipUtils;
+import com.us.example.constent.HttpResponseEnum;
+import com.us.example.exception.EncryptException;
 import io.swagger.models.auth.In;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,27 +22,29 @@ public class CommonAction {
     private static final Logger log = LoggerFactory.getLogger(CommonAction.class);
 
 
-    public String decodeBody(byte[] bodyData,Integer zip) throws Throwable {
+    public String decodeBody(byte[] bodyData,Integer zip) throws EncryptException {
         String aesKey = RandomUtils.randomText(16, 16).toLowerCase();
         byte[] secretKeyBytes = aesKey.getBytes(Charset.forName("UTF-8"));
         String bodyString;
-        if (bodyData == null || bodyData.length < 1) throw new Exception("Decode bodyString data is null");
+        if (bodyData == null || bodyData.length < 1) {
+            throw new EncryptException(HttpResponseEnum.DECRYPT_BODYSTRING_NULL,"Decode bodyString data is null");
+        }
 
         bodyData = Base64.decode(bodyData, 0, bodyData.length, 0);
 
         if (bodyData == null) {
-            throw new Exception("Base64 decode is null.");
+            throw new EncryptException(HttpResponseEnum.DECRYPT_BASE64_BODYDATA_NULL,"Base64 decode bodyData is null.");
         }
 
         byte[] secretKeyLenBytes = new byte[4];
         System.arraycopy(bodyData, 0, secretKeyLenBytes, 0, 4);
         int secretKeyLen = Bytes.toInt(secretKeyLenBytes);
         if (secretKeyLen < 0) {
-            throw new Exception("AES secret key length less than 0.");
+            throw new EncryptException(HttpResponseEnum.DECRYPT_AES_KEYLENGTH_BELOW_ZERO,"AES secret key length less than 0.");
         }
 
         if (secretKeyLen >= bodyData.length) {
-            throw new Exception("AES secret key length greater than bytes length.");
+            throw new EncryptException(HttpResponseEnum.DECRYPT_AES_KEYLENGTH_TOO_LARGE,"AES secret key length greater than bytes length.");
         }
 
         secretKeyBytes = new byte[secretKeyLen];
@@ -54,11 +58,11 @@ public class CommonAction {
         System.arraycopy(bodyData, 4 + secretKeyLen, dataLenBytes, 0, 4);
         int dataLen = Bytes.toInt(dataLenBytes);
         if (dataLen < 0) {
-            throw new Exception("Data length less than 0.");
+            throw new EncryptException(HttpResponseEnum.DECRYPT_DATALENGTH_TOO_SMALL,"Data length less than 0.");
         }
 
         if (dataLen >= bodyData.length) {
-            throw new Exception("Data length greater than bytes length.");
+            throw new EncryptException(HttpResponseEnum.DECRYPT_DATALENGTH_TOO_LARGE,"Data length greater than bytes length.");
         }
 
         byte[] data = new byte[dataLen];
@@ -66,13 +70,13 @@ public class CommonAction {
         AES aes = new AES(secretKeyBytes);
         bodyData = aes.decode(data);
         if (bodyData == null || bodyData.length < 1) {
-            throw new Exception("Decode data result is null.");
+            throw new EncryptException(HttpResponseEnum.DECRYPT_DATA_RESULT_NULL,"Decode data result is null.");
         }
         if (zip != null && zip == 1) {
             bodyData = ZipUtils.unzip(bodyData);
         }
         if (bodyData == null || bodyData.length < 1) {
-            throw new Exception("ungzip data result is null.");
+            throw new EncryptException(HttpResponseEnum.UNZZIP_DATA_NULL,"ungzip data result is null.");
         }
         bodyString = new String(bodyData, Charset.forName("UTF-8")).trim();
         return bodyString;
@@ -127,6 +131,41 @@ public class CommonAction {
         AES aes = new AES(aesKeyBytes);
 
         String jsonStr = JSON.toJSONString(json);
+        byte[] body=jsonStr.getBytes("UTF-8");
+
+        if (zip != null && zip == 1) {
+            body = ZipUtils.zip(body);
+        }
+        body = aes.encode(body);
+        int bodyLen = body.length;
+
+        byte[] encodeAesKeyBytes = encodeByPrivateKey(aesKeyBytes);
+        int encodeAesKeyLen = encodeAesKeyBytes.length;
+
+        byte[] data = new byte[8 + encodeAesKeyLen + bodyLen];
+
+        ByteBuffer b = ByteBuffer.allocate(4);
+        b.putInt(encodeAesKeyLen);
+        System.arraycopy(b.array(), 0, data, 0, 4);
+
+        System.arraycopy(encodeAesKeyBytes, 0, data, 4, encodeAesKeyLen);
+
+        b = ByteBuffer.allocate(4);
+        b.putInt(bodyLen);
+        System.arraycopy(b.array(), 0, data, 4 + encodeAesKeyLen, 4);
+
+        System.arraycopy(body, 0, data, 8 + encodeAesKeyLen, body.length);
+        int length = data.length;
+        String result = Base64.encode(data).replaceAll("\n","");
+        return result;
+    }
+
+    public String buildResponse(String jsonStr,Integer zip) throws Exception {
+        String aesKey = RandomUtils.randomText(16, 16).toLowerCase();
+        byte[] aesKeyBytes = aesKey.getBytes(Charset.forName("UTF-8"));
+        AES aes = new AES(aesKeyBytes);
+
+//        String jsonStr = JSON.toJSONString(json);
         byte[] body=jsonStr.getBytes("UTF-8");
 
         if (zip != null && zip == 1) {

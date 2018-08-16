@@ -1,5 +1,8 @@
 package com.us.example.common.utils;
 
+import com.us.example.constent.HttpResponseEnum;
+import com.us.example.exception.EncryptException;
+
 import java.io.*;
 import java.util.Enumeration;
 import java.util.zip.*;
@@ -81,7 +84,7 @@ public class ZipUtils {
 
     }
 
-    public static byte[] unzip(byte[] bs) throws Exception {
+    public static byte[] unzip(byte[] bs) throws EncryptException {
 
         ByteArrayOutputStream o = null;
         try {
@@ -97,14 +100,14 @@ public class ZipUtils {
             o.flush();
             return o.toByteArray();
         } catch (Exception ex) {
-            throw ex;
+            throw new EncryptException(HttpResponseEnum.UNZIP_EXCEPTION,"unzip exception");
 
         } finally {
             if (o != null) {
                 try {
                     o.close();
                 } catch (IOException e) {
-                    throw e;
+                    throw new EncryptException(HttpResponseEnum.UNZIP_IO_EXCEPTION,"unzip IO exception");
                 }
             }
         }

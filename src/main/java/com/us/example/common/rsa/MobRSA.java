@@ -1,5 +1,7 @@
 package com.us.example.common.rsa;
 
+import com.us.example.constent.HttpResponseEnum;
+import com.us.example.exception.EncryptException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -113,19 +115,23 @@ public class MobRSA {
         return padding;
     }
 
-    public byte[] decode(byte[] source, BigInteger key, BigInteger modulus) throws Exception {
+    public byte[] decode(byte[] source, BigInteger key, BigInteger modulus) throws EncryptException {
         ByteArrayInputStream bais = new ByteArrayInputStream(source);
         DataInputStream dis = new DataInputStream(bais);
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        while (dis.available() > 0) {
-            int blockSize = dis.readInt();
-            byte[] en = new byte[blockSize];
-            dis.readFully(en);
-            byte[] cache = decodeBlock(en, key, modulus);
-            baos.write(cache);
+        try{
+            while (dis.available() > 0) {
+                int blockSize = dis.readInt();
+                byte[] en = new byte[blockSize];
+                dis.readFully(en);
+                byte[] cache = decodeBlock(en, key, modulus);
+                baos.write(cache);
+            }
+            dis.close();
+            baos.close();
+        }catch (Exception e){
+            throw new EncryptException(HttpResponseEnum.MOBRSA_DECODE,""+e);
         }
-        dis.close();
-        baos.close();
         return baos.toByteArray();
     }
 
