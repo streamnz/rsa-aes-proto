@@ -2,12 +2,10 @@ package com.us.example.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.us.example.common.CommonAction;
-import com.us.example.service.DemoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,20 +38,23 @@ public class EncryptController extends CommonAction {
             String bodyString = decodeBody(bodyData,zip);
             String checkSign = sign(bodyString);
             if (StringUtils.isEmpty(sign) || StringUtils.isEmpty(checkSign) || !sign.equals(checkSign) ){
-                result.put("response","501");
+                result.put("code","501");
                 result.put("message","签名错误");
                 return  JSON.toJSONString(result);
             }
             log.info("decodeBodyString"+bodyString);
             Map<String,Object> par = new HashMap<>();
             par.put("getFromClient",bodyString);
-            par.put("response",200);
+            par.put("add in server randomly ",200);
             JSON json = (JSON) JSON.toJSON(par);
             encryptBody = buildResponse(json,zip);
-            result.put("result",encryptBody);
-            log.info("response json: "+JSON.toJSONString(result));
+            result.put("code","200");
+            result.put("message",encryptBody);
+           log.info("response json: "+JSON.toJSONString(result));
         } catch (Throwable throwable) {
             log.error("======decode error======");
+            result.put("code","200");
+            result.put("message",encryptBody);
         }
         return  JSON.toJSONString(result);
     }

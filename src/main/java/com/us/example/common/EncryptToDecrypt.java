@@ -65,17 +65,17 @@ public class EncryptToDecrypt {
     }
 
 
-    public static void main(String[] args) throws Throwable {
-        String aeskey1 ="adka1232kjkf1222";
-        byte[] aeskeyBytes = aeskey1.getBytes(Charset.forName("UTF-8"));
-        log.info(""+aeskeyBytes.length);
-        byte[] encryptAes = EncryptToDecrypt.rsaEncodeByPublicKey(aeskeyBytes);
-        int length = encryptAes.length;
-        log.info(""+length);
-        byte[] decryptAes = EncryptToDecrypt.rsaDecodeByPrivateKey(encryptAes);
-        String decryptAeskey = new String(decryptAes,"utf-8");
-        log.info(aeskey1);
-        log.info(decryptAeskey);
-    }
+//    public static void main(String[] args) throws Throwable {
+//        String aeskey1 ="adka1232kjkf1222";
+//        byte[] aeskeyBytes = aeskey1.getBytes(Charset.forName("UTF-8"));
+//        log.info(""+aeskeyBytes.length);
+//        byte[] encryptAes = EncryptToDecrypt.rsaEncodeByPublicKey(aeskeyBytes);
+//        int length = encryptAes.length;
+//        log.info(""+length);
+//        byte[] decryptAes = EncryptToDecrypt.rsaDecodeByPrivateKey(encryptAes);
+//        String decryptAeskey = new String(decryptAes,"utf-8");
+//        log.info(aeskey1);
+//        log.info(decryptAeskey);
+//    }
 }
 

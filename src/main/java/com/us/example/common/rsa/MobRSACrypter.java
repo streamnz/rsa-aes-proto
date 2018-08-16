@@ -102,17 +102,17 @@ public class MobRSACrypter {
         return defRsaKeysize;
     }
 
-    public static void main(String[] args) throws Exception {
-        MobRSACrypter rsa = new MobRSACrypter();
-        String text = "测试加密内容字符串！@@#￥%…………&&***（（）——+";
-        byte[] source = text.getBytes("UTF-8");
-        byte[] cryptBytes = rsa.encodeByPublicKey(source);
-        log.info(Hex.encode(cryptBytes));
-        text = new String(rsa.decodeByPrivateKey(cryptBytes), "UTF-8");
-        log.info(text);
-        cryptBytes = rsa.encodeByPrivateKey(source);
-        log.info(Hex.encode(cryptBytes));
-        text = new String(rsa.decodeByPublicKey(cryptBytes), "UTF-8");
-        log.info(text);
-    }
+//    public static void main(String[] args) throws Exception {
+//        MobRSACrypter rsa = new MobRSACrypter();
+//        String text = "测试加密内容字符串！@@#￥%…………&&***（（）——+";
+//        byte[] source = text.getBytes("UTF-8");
+//        byte[] cryptBytes = rsa.encodeByPublicKey(source);
+//        log.info(Hex.encode(cryptBytes));
+//        text = new String(rsa.decodeByPrivateKey(cryptBytes), "UTF-8");
+//        log.info(text);
+//        cryptBytes = rsa.encodeByPrivateKey(source);
+//        log.info(Hex.encode(cryptBytes));
+//        text = new String(rsa.decodeByPublicKey(cryptBytes), "UTF-8");
+//        log.info(text);
+//    }
 }

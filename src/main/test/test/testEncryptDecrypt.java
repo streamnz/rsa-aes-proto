@@ -54,9 +54,9 @@ public class testEncryptDecrypt extends CommonAction {
             String r = HttpUtils.doPost(url,par,zip,sign,"utf-8");
             Gson gson = new Gson();
             map = gson.fromJson(r,map.getClass());
-            String response = map.get("response");
+            String response = map.get("code");
             if (!StringUtils.isEmpty(response) && "200".equals(response)){
-                String result = map.get("result");
+                String result = map.get("message");
                 byte[] bodyData = result.getBytes(Charset.forName("UTF-8"));
                 String bodyString = decodeByPublicKey(bodyData,zip);
                 log.info(bodyString);

@@ -79,7 +79,7 @@ public class MobCSStandardCrypter {
 
             String result= new String(bytes, Charset.forName("utf-8"));
             result = result.trim();
-            log.debug("[MobCSStandardCrypter DECODE DATA]:" +result);
+//            log.info("[MobCSStandardCrypter DECODE DATA]:" +result);
             //构建DTO
             dto.setAesKeyByteLength(secretKeyLen);
             dto.setAesKey(secretKeyBytes);
@@ -178,32 +178,32 @@ public class MobCSStandardCrypter {
         }
     }
 
-    public static void main(String[] args) throws Exception {
-        String text = "31a177a8   增加错误日志类";
-        byte[] aesKey =  "19779ABVCDECSa4a".getBytes();
-        AES aes = new AES(aesKey);
-        byte[] data = aes.encode(text.getBytes());
-        String retStr = "";
-        try {
-            byte[] aesKeyRSA = defRsaCrypter.encodeByPublicKey(aesKey);
-            log.info("aesKeyRSA Len: " + aesKeyRSA.length);
-            byte[] mBytes = new byte[8 + data.length + aesKeyRSA.length];
-            ByteBuffer b = ByteBuffer.allocate(4);
-            b.putInt(aesKeyRSA.length);
-            System.arraycopy(b.array(), 0, mBytes, 0, 4);
-            System.arraycopy(aesKeyRSA, 0, mBytes, 4, aesKeyRSA.length);
-            b = ByteBuffer.allocate(4);
-            b.putInt(data.length);
-            System.arraycopy(b.array(), 0, mBytes, 4 + aesKeyRSA.length, 4);
-            System.arraycopy(data, 0, mBytes, 8 + aesKeyRSA.length, data.length);
-            retStr = Base64.encode(mBytes).replaceAll("\n", "");
-            log.info("encrypt success!=====" + retStr);
-        } catch (Throwable throwable) {
-            throwable.printStackTrace();
-        }
-
-        //解密
-        log.info("decrypt success!=====" + decodeData(retStr, false));
-    }
+//    public static void main(String[] args) throws Exception {
+//        String text = "31a177a8   增加错误日志类";
+//        byte[] aesKey =  "19779ABVCDECSa4a".getBytes();
+//        AES aes = new AES(aesKey);
+//        byte[] data = aes.encode(text.getBytes());
+//        String retStr = "";
+//        try {
+//            byte[] aesKeyRSA = defRsaCrypter.encodeByPublicKey(aesKey);
+//            log.info("aesKeyRSA Len: " + aesKeyRSA.length);
+//            byte[] mBytes = new byte[8 + data.length + aesKeyRSA.length];
+//            ByteBuffer b = ByteBuffer.allocate(4);
+//            b.putInt(aesKeyRSA.length);
+//            System.arraycopy(b.array(), 0, mBytes, 0, 4);
+//            System.arraycopy(aesKeyRSA, 0, mBytes, 4, aesKeyRSA.length);
+//            b = ByteBuffer.allocate(4);
+//            b.putInt(data.length);
+//            System.arraycopy(b.array(), 0, mBytes, 4 + aesKeyRSA.length, 4);
+//            System.arraycopy(data, 0, mBytes, 8 + aesKeyRSA.length, data.length);
+//            retStr = Base64.encode(mBytes).replaceAll("\n", "");
+//            log.info("encrypt success!=====" + retStr);
+//        } catch (Throwable throwable) {
+//            throwable.printStackTrace();
+//        }
+//
+//        //解密
+//        log.info("decrypt success!=====" + decodeData(retStr, false));
+//    }
 }
 

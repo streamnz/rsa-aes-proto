@@ -82,7 +82,7 @@ public class MobCSStandardCrypter {
 
             String result= new String(bytes, Charset.forName("utf-8"));
             result = result.trim();
-            log.debug("[MobCSStandardCrypter DECODE DATA]:" +result);
+//            log.info("[MobCSStandardCrypter DECODE DATA]:" +result);
             //构建DTO
             dto.setAesKeyByteLength(secretKeyLen);
             dto.setAesKey(secretKeyBytes);

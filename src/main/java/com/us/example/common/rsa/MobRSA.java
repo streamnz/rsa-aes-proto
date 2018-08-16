@@ -148,25 +148,25 @@ public class MobRSA {
     }
 
 
-    public static void main(String[] args) {
-        MobRSA smrsa = new MobRSA(1024);
-        try {
-            BigInteger[] bigIntegers =  smrsa.genKeys();
-            BigInteger _public = bigIntegers[0];
-            BigInteger _private = bigIntegers[1];
-            BigInteger _modules = bigIntegers[2];
-
-            log.info("public=="+_public.toString(16));
-            log.info("private=="+_private.toString(16));
-            log.info("modules=="+_modules.toString(16));
-            byte[] bytes = new String("19779ABVCDECSa4a").getBytes();
-            byte[] encode = smrsa.encode(bytes, _public, _modules);
-            byte[] decode = smrsa.decode(encode, _private, _modules);
-            log.info(new String(decode));
-        } catch (Throwable throwable) {
-            throwable.printStackTrace();
-            log.error("Throwable",throwable);
-        }
-    }
+//    public static void main(String[] args) {
+//        MobRSA smrsa = new MobRSA(1024);
+//        try {
+//            BigInteger[] bigIntegers =  smrsa.genKeys();
+//            BigInteger _public = bigIntegers[0];
+//            BigInteger _private = bigIntegers[1];
+//            BigInteger _modules = bigIntegers[2];
+//
+//            log.info("public=="+_public.toString(16));
+//            log.info("private=="+_private.toString(16));
+//            log.info("modules=="+_modules.toString(16));
+//            byte[] bytes = new String("19779ABVCDECSa4a").getBytes();
+//            byte[] encode = smrsa.encode(bytes, _public, _modules);
+//            byte[] decode = smrsa.decode(encode, _private, _modules);
+//            log.info(new String(decode));
+//        } catch (Throwable throwable) {
+//            throwable.printStackTrace();
+//            log.error("Throwable",throwable);
+//        }
+//    }
 }
 
