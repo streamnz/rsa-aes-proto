@@ -44,16 +44,6 @@ public class testEncrpt  {
         log.info("resp1: "+resp1);
     }
 
-    @Test
-    public void testNoEncryptParam2(){
-        String url = "http://localhost:8080/put";
-        Map<String,String> par = new HashMap<>();
-        par.put("param",JSON.toJSONString(person));
-        String r = HttpUtils.doPost(url,par, "utf-8");
-        log.info("==========");
-        log.info("resp1: "+r);
-        log.info("==========");
-    }
 
     @Test
     public void testEncryptParam() throws Exception {

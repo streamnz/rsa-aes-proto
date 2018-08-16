@@ -202,8 +202,6 @@ public class HttpUtils {
             httpPost.setUseCaches(false);
             httpPost.setConnectTimeout(CONNECT_TIMEOUT);
             httpPost.setReadTimeout(READ_TIMEOUT);
-            httpPost.setRequestProperty("Content-Type", "multipart/form-data");
-
             httpPost.connect();
             out = httpPost.getOutputStream();
             out.write(param.getBytes(charset));
