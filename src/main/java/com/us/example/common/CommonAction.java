@@ -76,7 +76,7 @@ public class CommonAction {
             bodyData = ZipUtils.unzip(bodyData);
         }
         if (bodyData == null || bodyData.length < 1) {
-            throw new EncryptException(HttpResponseEnum.UNZZIP_DATA_NULL,"ungzip data result is null.");
+            throw new EncryptException(HttpResponseEnum.UNZIP_DATA_NULL,"unzip data result is null.");
         }
         bodyString = new String(bodyData, Charset.forName("UTF-8")).trim();
         return bodyString;
