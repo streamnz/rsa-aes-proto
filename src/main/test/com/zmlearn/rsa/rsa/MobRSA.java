@@ -1,5 +1,6 @@
 package com.zmlearn.rsa.rsa;
 
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,8 +11,8 @@ import java.io.DataOutputStream;
 import java.math.BigInteger;
 import java.security.SecureRandom;
 
+@Slf4j
 public class MobRSA {
-    private static final Logger log = LoggerFactory.getLogger(MobRSA.class);
     private int keySize;
 
     public MobRSA(int keySize) {
@@ -52,11 +53,13 @@ public class MobRSA {
         // 公钥
         keys[0] = e;
 
+        log.info("e: "+e);
         // 私钥
         keys[1] = d;
 
         // 模数
         keys[2] = n;
+        log.info("n: "+n);
 
         return keys;
     }
@@ -166,5 +169,7 @@ public class MobRSA {
             log.error("Throwable",throwable);
         }
     }
+
+
 }
 
