@@ -152,6 +152,13 @@
             <artifactId>spring-boot-devtools</artifactId>
             <optional>true</optional>
         </dependency>
+
+        <!-- https://mvnrepository.com/artifact/bouncycastle/bcprov-jdk14 -->
+        <dependency>
+            <groupId>bouncycastle</groupId>
+            <artifactId>bcprov-jdk14</artifactId>
+            <version>140</version>
+        </dependency>
     </dependencies>
     <build>
         <plugins>

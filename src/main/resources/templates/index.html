@@ -17,6 +17,9 @@
     <script th:src="@{js/rsa.js}"></script>
     <script th:src="@{js/rsa2.js}"></script>
     <script th:src="@{js/base64.js}"></script>
+    <script th:src="@{js/rsa/RSA.js}"></script>
+    <script th:src="@{js/rsa/BigInt.js}"></script>
+    <script th:src="@{js/rsa/Barrett.js}"></script>
 
     <style>
         .dd a{
@@ -41,25 +44,35 @@
     <script type="text/javascript" th:inline="javascript">
         var basePath = [[${#httpServletRequest.getScheme() + "://" + #httpServletRequest.getServerName() + ":" + #httpServletRequest.getServerPort() + #httpServletRequest.getContextPath()}]];
 
-        var toencrypt = ''+ $("#encrypt").val();
-        function ajaxSubmit(){
-            var RSADo = {
-                "modulus":"980d6ceba3cd305a6b6e3681c7596161975cdf7e7f154eae09dc1f9457dd49f7aee47fcd7b6f46570bbeaaa8a3eae5cdf2118458449ca49d9fc78461ec2c972742c8b803e7608efbce5f4f6864920a9d456847b8c8197eb642d18781ba63782771854eb55e75d85fc3a0e3e9fdae2ff98d4014423553ab26e0a6d08172731793",
-                "publicExponent":"10001"};
 
-            var rsa = new RSAKey();
-            rsa.setPublic(RSADo.modulus, RSADo.publicExponent);
-            var encryptStr = rsa.encrypt(toencrypt);
+        function ajaxSubmit(){
+//            var RSADo = {
+//                "modulus":"980d6ceba3cd305a6b6e3681c7596161975cdf7e7f154eae09dc1f9457dd49f7aee47fcd7b6f46570bbeaaa8a3eae5cdf2118458449ca49d9fc78461ec2c972742c8b803e7608efbce5f4f6864920a9d456847b8c8197eb642d18781ba63782771854eb55e75d85fc3a0e3e9fdae2ff98d4014423553ab26e0a6d08172731793",
+//                "publicExponent":"10001",
+//                "privateExponent":"286498a4d8b4efbd7580a7d63e210e6fa088398f1f2f87e150193c026a7d0ce35180be3ad629af63fc68c06960724c6e337a57d0231a01d925d318e5f299bde574b2c4b7f31fb4f14090a82d37aa3ce4fb8448a1d3f42cd3faec58b61692161b473fbeceac8938aabc14464c5ebf047bbb68bbff43240eebb126ea9d80088481"
+//            };
+            var toencrypt = $("#encrypt").val();
+            setMaxDigits(130);
+            var key = new RSAKeyPair("10001",
+                "286498a4d8b4efbd7580a7d63e210e6fa088398f1f2f87e150193c026a7d0ce35180be3ad629af63fc68c06960724c6e337a57d0231a01d925d318e5f299bde574b2c4b7f31fb4f14090a82d37aa3ce4fb8448a1d3f42cd3faec58b61692161b473fbeceac8938aabc14464c5ebf047bbb68bbff43240eebb126ea9d80088481",
+                "980d6ceba3cd305a6b6e3681c7596161975cdf7e7f154eae09dc1f9457dd49f7aee47fcd7b6f46570bbeaaa8a3eae5cdf2118458449ca49d9fc78461ec2c972742c8b803e7608efbce5f4f6864920a9d456847b8c8197eb642d18781ba63782771854eb55e75d85fc3a0e3e9fdae2ff98d4014423553ab26e0a6d08172731793");
+            var encryptStr = encryptedString(key, toencrypt);
+            var c = parseBigInt(encryptStr,16);
+            console.log('c: '+c);
+//            var rsa = new RSAKey();
+//            rsa.setPublic(RSADo.modulus, RSADo.publicExponent);
+//            var encryptStr = encryptedString(toencrypt);
 //            if(encryptStr) {
 //                encryptStr = linebrk(encryptStr, 64);
 //                encryptStr = linebrk(hex2b64(encryptStr), 64);
 //            }
-            console.log('encryptStr: '+encryptStr);
+            console.log("encryptStr: "+encryptStr);
+//            rsa.setPrivate(RSADo.modulus,RSADo.publicExponent,RSADo.privateExponent);
             $.ajax({
                 url: basePath + '/toencrypt',
                 type: 'POST',
                 dataType: 'JSON',
-                data: {param: encryptStr},
+                data: {param:encryptStr },
                 success: function(data){
                 if(data != null){
                     var html = JSON.stringify(data);
@@ -67,6 +80,9 @@
                 }
             }
         });
+//            var decrypt = decryptedString(key,encryptStr);
+            var decrypt = decryptedString(key,encryptStr);
+            console.log('decryptStr: '+decrypt);
         }
 
 
@@ -85,7 +101,7 @@
             </p>
             <p>
                 <form>
-                    <input th:type="text"  th:id="encrypt"  style="width: 540px;height: 36px;font-size: 20px;"/></input>
+                    <input th:type="text"  id="encrypt"  style="width: 540px;height: 36px;font-size: 20px;"/></input>
                     <button type="button"  onclick="ajaxSubmit()" style="border:0;width: 100px;height: 44px;background-color: #317EF3;color: white;font-size: 18px;">加密解密</button>
                 </form>
             </p>

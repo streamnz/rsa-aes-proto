@@ -95,6 +95,7 @@ function RSAEncrypt(text) {
     if(m == null) return null;
     var c = this.doPublic(m);
     if(c == null) return null;
+    console.log("c: "+c)
     var h = c.toString(16);
     if((h.length & 1) == 0) return h; else return "0" + h;
 }
