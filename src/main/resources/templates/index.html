@@ -46,28 +46,61 @@
 
 
         function ajaxSubmit(){
-//            var RSADo = {
-//                "modulus":"980d6ceba3cd305a6b6e3681c7596161975cdf7e7f154eae09dc1f9457dd49f7aee47fcd7b6f46570bbeaaa8a3eae5cdf2118458449ca49d9fc78461ec2c972742c8b803e7608efbce5f4f6864920a9d456847b8c8197eb642d18781ba63782771854eb55e75d85fc3a0e3e9fdae2ff98d4014423553ab26e0a6d08172731793",
-//                "publicExponent":"10001",
-//                "privateExponent":"286498a4d8b4efbd7580a7d63e210e6fa088398f1f2f87e150193c026a7d0ce35180be3ad629af63fc68c06960724c6e337a57d0231a01d925d318e5f299bde574b2c4b7f31fb4f14090a82d37aa3ce4fb8448a1d3f42cd3faec58b61692161b473fbeceac8938aabc14464c5ebf047bbb68bbff43240eebb126ea9d80088481"
-//            };
-            var toencrypt = $("#encrypt").val();
-            setMaxDigits(130);
-            var key = new RSAKeyPair("10001",
-                "286498a4d8b4efbd7580a7d63e210e6fa088398f1f2f87e150193c026a7d0ce35180be3ad629af63fc68c06960724c6e337a57d0231a01d925d318e5f299bde574b2c4b7f31fb4f14090a82d37aa3ce4fb8448a1d3f42cd3faec58b61692161b473fbeceac8938aabc14464c5ebf047bbb68bbff43240eebb126ea9d80088481",
-                "980d6ceba3cd305a6b6e3681c7596161975cdf7e7f154eae09dc1f9457dd49f7aee47fcd7b6f46570bbeaaa8a3eae5cdf2118458449ca49d9fc78461ec2c972742c8b803e7608efbce5f4f6864920a9d456847b8c8197eb642d18781ba63782771854eb55e75d85fc3a0e3e9fdae2ff98d4014423553ab26e0a6d08172731793");
-            var encryptStr = encryptedString(key, toencrypt);
-            var c = parseBigInt(encryptStr,16);
-            console.log('c: '+c);
-//            var rsa = new RSAKey();
-//            rsa.setPublic(RSADo.modulus, RSADo.publicExponent);
-//            var encryptStr = encryptedString(toencrypt);
-//            if(encryptStr) {
-//                encryptStr = linebrk(encryptStr, 64);
-//                encryptStr = linebrk(hex2b64(encryptStr), 64);
-//            }
+//
+//            var toencrypt = $("#encrypt").val().trim();
+//
+//            var toEncryptBytes = stringToByte(toencrypt);
+//            console.log("toEncryptBytes:"+toEncryptBytes);
+//            console.log("toEncryptBytes.length:"+toEncryptBytes.length);
+//
+//            setMaxDigits(130);
+//            var key = new RSAKeyPair("10001",
+//                "286498a4d8b4efbd7580a7d63e210e6fa088398f1f2f87e150193c026a7d0ce35180be3ad629af63fc68c06960724c6e337a57d0231a01d925d318e5f299bde574b2c4b7f31fb4f14090a82d37aa3ce4fb8448a1d3f42cd3faec58b61692161b473fbeceac8938aabc14464c5ebf047bbb68bbff43240eebb126ea9d80088481",
+//                "980d6ceba3cd305a6b6e3681c7596161975cdf7e7f154eae09dc1f9457dd49f7aee47fcd7b6f46570bbeaaa8a3eae5cdf2118458449ca49d9fc78461ec2c972742c8b803e7608efbce5f4f6864920a9d456847b8c8197eb642d18781ba63782771854eb55e75d85fc3a0e3e9fdae2ff98d4014423553ab26e0a6d08172731793");
+//            var encryptStr = encryptedString(key, toencrypt);
+//            var encryptBytes = stringToByte(encryptStr);
+//            console.log("encryptBytes: "+encryptBytes);
+//            console.log("encryptBytes.length:"+encryptBytes.length);
+//            console.log("encryptStr: "+encryptStr);
+//            var decrypt = decryptedString(encryptStr);
+//            console.log('decryptStr: '+decrypt);
+
+            //////
+            var RSADo = {
+                "modulus":"980d6ceba3cd305a6b6e3681c7596161975cdf7e7f154eae09dc1f9457dd49f7aee47fcd7b6f46570bbeaaa8a3eae5cdf2118458449ca49d9fc78461ec2c972742c8b803e7608efbce5f4f6864920a9d456847b8c8197eb642d18781ba63782771854eb55e75d85fc3a0e3e9fdae2ff98d4014423553ab26e0a6d08172731793",
+                "publicExponent":"10001",
+                "privateExponent":"286498a4d8b4efbd7580a7d63e210e6fa088398f1f2f87e150193c026a7d0ce35180be3ad629af63fc68c06960724c6e337a57d0231a01d925d318e5f299bde574b2c4b7f31fb4f14090a82d37aa3ce4fb8448a1d3f42cd3faec58b61692161b473fbeceac8938aabc14464c5ebf047bbb68bbff43240eebb126ea9d80088481"
+            };
+            var toencrypt = $("#encrypt").val().trim();
+
+            var encryptStrUrl = encodeURI(toencrypt);
+            console.log("encryptStrUrl: "+encryptStrUrl);
+
+            var toEncryptBase = BASE64.encoder(encryptStrUrl);
+            console.log("toEncryptBase: "+toEncryptBase);
+            console.log("key toEncryptBase.length:"+toEncryptBase.length);
+
+            var rsa = new RSAKey();
+            rsa.setPublic(RSADo.modulus, RSADo.publicExponent);
+            var encryptStr = rsa.encrypt(toEncryptBase);
             console.log("encryptStr: "+encryptStr);
-//            rsa.setPrivate(RSADo.modulus,RSADo.publicExponent,RSADo.privateExponent);
+
+            var encryptBytes = stringToByte(encryptStr);
+            console.log("encryptStr: "+encryptStr);
+            console.log("encryptBytes:"+encryptBytes);
+            console.log("encryptBytes.length:"+encryptBytes.length);
+
+            rsa.setPrivate(RSADo.modulus,RSADo.publicExponent,RSADo.privateExponent);
+            var decrypt = rsa.decrypt(encryptStr);
+            console.log('decryptStr: '+decrypt);
+            var decryptByte = BASE64.decoder(decrypt);
+            console.log("decryptInput: "+decryptByte);
+            console.log("decryptInput.length: "+decryptByte.length);
+            var decryptStr = byteToString(decryptByte);
+            console.log(decryptStr);
+
+
+            /////
             $.ajax({
                 url: basePath + '/toencrypt',
                 type: 'POST',
@@ -80,9 +113,58 @@
                 }
             }
         });
-//            var decrypt = decryptedString(key,encryptStr);
-            var decrypt = decryptedString(key,encryptStr);
-            console.log('decryptStr: '+decrypt);
+
+        }
+
+        function stringToByte(str) {
+            var bytes = new Array();
+            var len, c;
+            len = str.length;
+            for(var i = 0; i < len; i++) {
+                c = str.charCodeAt(i);
+                if(c >= 0x010000 && c <= 0x10FFFF) {
+                    bytes.push(((c >> 18) & 0x07) | 0xF0);
+                    bytes.push(((c >> 12) & 0x3F) | 0x80);
+                    bytes.push(((c >> 6) & 0x3F) | 0x80);
+                    bytes.push((c & 0x3F) | 0x80);
+                } else if(c >= 0x000800 && c <= 0x00FFFF) {
+                    bytes.push(((c >> 12) & 0x0F) | 0xE0);
+                    bytes.push(((c >> 6) & 0x3F) | 0x80);
+                    bytes.push((c & 0x3F) | 0x80);
+                } else if(c >= 0x000080 && c <= 0x0007FF) {
+                    bytes.push(((c >> 6) & 0x1F) | 0xC0);
+                    bytes.push((c & 0x3F) | 0x80);
+                } else {
+                    bytes.push(c & 0xFF);
+                }
+            }
+            return bytes;
+
+
+        }
+
+        function byteToString(arr) {
+            if(typeof arr === 'string') {
+                return arr;
+            }
+            var str = '',
+                _arr = arr;
+            for(var i = 0; i < _arr.length; i++) {
+                var one = _arr[i].toString(2),
+                    v = one.match(/^1+?(?=0)/);
+                if(v && one.length == 8) {
+                    var bytesLength = v[0].length;
+                    var store = _arr[i].toString(2).slice(7 - bytesLength);
+                    for(var st = 1; st < bytesLength; st++) {
+                        store += _arr[st + i].toString(2).slice(2);
+                    }
+                    str += String.fromCharCode(parseInt(store, 2));
+                    i += bytesLength - 1;
+                } else {
+                    str += String.fromCharCode(_arr[i]);
+                }
+            }
+            return str;
         }
 
 

@@ -106,7 +106,7 @@ public class RSAUtils1 {
      * * 生成私钥 *
      *
      * @param modulus *
-     * @param privateExponent *
+     * @param  *
      * @return RSAPrivateKey *
      * @throws Exception
      */
@@ -189,17 +189,17 @@ public class RSAUtils1 {
             Cipher cipher = Cipher.getInstance("RSA",
                     new org.bouncycastle.jce.provider.BouncyCastleProvider());
             cipher.init(cipher.DECRYPT_MODE, pk);
-            byte[] re = cipher.doFinal(raw);
-            return re;
-//            int blockSize = cipher.getBlockSize();
-//            ByteArrayOutputStream bout = new ByteArrayOutputStream(64);
-//            int j = 0;
-//
-//            while (raw.length - j * blockSize > 0) {
-//                bout.write(cipher.doFinal(raw, j * blockSize, blockSize));
-//                j++;
-//            }
-//            return bout.toByteArray();
+//            byte[] re = cipher.doFinal(raw);
+//            return re;
+            int blockSize = cipher.getBlockSize();
+            ByteArrayOutputStream bout = new ByteArrayOutputStream(64);
+            int j = 0;
+
+            while (raw.length - j * blockSize > 0) {
+                bout.write(cipher.doFinal(raw, j * blockSize, blockSize));
+                j++;
+            }
+            return bout.toByteArray();
         } catch (Exception e) {
             throw new Exception(e.getMessage());
         }
@@ -237,7 +237,7 @@ public class RSAUtils1 {
         return d;
     }
     private static byte charToByte(char c) {
-        return (byte)"0123456789ABCDEFHIJKLMNOPQRSTUVWXYZ".indexOf(c);
+        return (byte)"0123456789ABCDEF".indexOf(c);
     }
 
 }
