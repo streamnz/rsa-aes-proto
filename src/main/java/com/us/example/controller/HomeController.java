@@ -52,9 +52,9 @@ public class HomeController extends CommonAction {
         try {
 //            BigInteger c = new BigInteger(param,16);
 //            log.info("c: "+c);
-            byte[] bodyData = new BigInteger(param, 16).toByteArray();
+//            byte[] bodyData = new BigInteger(param, 16).toByteArray();
 //            byte[] bodyData= param.getBytes("utf-8");
-//            byte[] bodyData = RSAUtils1.hexStringToBytes(param);
+            byte[] bodyData = RSAUtils1.hexStringToBytes(param);
 //            byte[] bodyData = c.toByteArray();
 //            log.info("param.getBytes: "+bodyData1);
 //            log.info("param.BigInteger: "+bodyData);
