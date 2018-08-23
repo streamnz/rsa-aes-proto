@@ -103,7 +103,7 @@ function RSAEncrypt(text) {
 // Return the PKCS#1 RSA encryption of "text" as a Base64-encoded string
 function RSAEncryptB64(text) {
  var h = this.encrypt(text);
- if(h) return hex2b64(h); else return null;
+ if(h) return  BASE64.encoder(h); else return null;
 }
 
 // protected

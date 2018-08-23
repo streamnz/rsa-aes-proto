@@ -186,8 +186,8 @@ public class RSAUtils1 {
      */
     public static byte[] decrypt(PrivateKey pk, byte[] raw) throws Exception {
         try {
-            Cipher cipher = Cipher.getInstance("RSA",
-                    new org.bouncycastle.jce.provider.BouncyCastleProvider());
+            Cipher cipher = Cipher.getInstance("RSA"
+                    );
             cipher.init(cipher.DECRYPT_MODE, pk);
 //            byte[] re = cipher.doFinal(raw);
 //            return re;

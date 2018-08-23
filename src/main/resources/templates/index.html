@@ -17,9 +17,9 @@
     <script th:src="@{js/rsa.js}"></script>
     <script th:src="@{js/rsa2.js}"></script>
     <script th:src="@{js/base64.js}"></script>
-    <script th:src="@{js/rsa/RSA.js}"></script>
-    <script th:src="@{js/rsa/BigInt.js}"></script>
-    <script th:src="@{js/rsa/Barrett.js}"></script>
+    <!--<script th:src="@{js/rsa/RSA.js}"></script>-->
+    <!--<script th:src="@{js/rsa/BigInt.js}"></script>-->
+    <!--<script th:src="@{js/rsa/Barrett.js}"></script>-->
 
     <style>
         .dd a{
@@ -72,18 +72,18 @@
                 "privateExponent":"286498a4d8b4efbd7580a7d63e210e6fa088398f1f2f87e150193c026a7d0ce35180be3ad629af63fc68c06960724c6e337a57d0231a01d925d318e5f299bde574b2c4b7f31fb4f14090a82d37aa3ce4fb8448a1d3f42cd3faec58b61692161b473fbeceac8938aabc14464c5ebf047bbb68bbff43240eebb126ea9d80088481"
             };
             var toencrypt = $("#encrypt").val().trim();
+            console.log("toencrypt: "+toencrypt);
+//            var encryptStrUrl = encodeURI(toencrypt);
+//            console.log("encryptStrUrl: "+encryptStrUrl);
 
-            var encryptStrUrl = encodeURI(toencrypt);
-            console.log("encryptStrUrl: "+encryptStrUrl);
-
-            var toEncryptBase = BASE64.encoder(encryptStrUrl);
-            console.log("toEncryptBase: "+toEncryptBase);
-            console.log("key toEncryptBase.length:"+toEncryptBase.length);
+//            var toEncryptBase = BASE64.encoder(encryptStrUrl);
+//            console.log("toEncryptBase: "+toEncryptBase);
+//            console.log("key toEncryptBase.length:"+toEncryptBase.length);
 
             var rsa = new RSAKey();
             rsa.setPublic(RSADo.modulus, RSADo.publicExponent);
-            var encryptStr = rsa.encrypt(toEncryptBase);
-            console.log("encryptStr: "+encryptStr);
+            var encryptStr = rsa.encrypt_b64(toencrypt);
+            console.log("encrypt_b64: "+encryptStr);
 
             var encryptBytes = stringToByte(encryptStr);
             console.log("encryptStr: "+encryptStr);
@@ -91,13 +91,13 @@
             console.log("encryptBytes.length:"+encryptBytes.length);
 
             rsa.setPrivate(RSADo.modulus,RSADo.publicExponent,RSADo.privateExponent);
-            var decrypt = rsa.decrypt(encryptStr);
+            var decrypt = rsa.b64_decrypt(encryptStr);
             console.log('decryptStr: '+decrypt);
-            var decryptByte = BASE64.decoder(decrypt);
-            console.log("decryptInput: "+decryptByte);
-            console.log("decryptInput.length: "+decryptByte.length);
-            var decryptStr = byteToString(decryptByte);
-            console.log(decryptStr);
+//            var decryptByte = BASE64.decoder(decrypt);
+//            console.log("decryptInput: "+decryptByte);
+//            console.log("decryptInput.length: "+decryptByte.length);
+//            var decryptStr = byteToString(decryptByte);
+//            console.log(decryptStr);
 
 
             /////

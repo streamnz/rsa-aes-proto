@@ -12,16 +12,17 @@ public class testUTFNumberByte {
 
     @Test
     public void testUTF(){
-        log.info("数字字节长度: "+"0".getBytes(Charset.forName("UTF-8")).length);
-        log.info("数字字节长度: "+"1".getBytes(Charset.forName("UTF-8")).length);
-        log.info("数字字节长度: "+"2".getBytes(Charset.forName("UTF-8")).length);
-        log.info("数字字节长度: "+"3".getBytes(Charset.forName("UTF-8")).length);
-        log.info("数字字节长度: "+"4".getBytes(Charset.forName("UTF-8")).length);
-        log.info("数字字节长度: "+"5".getBytes(Charset.forName("UTF-8")).length);
-//        log.info("数字字节长度"+"6".getBytes(Charset.forName("UTF-8")).length);
-//        log.info("数字字节长度"+"7".getBytes(Charset.forName("UTF-8")).length);
-        log.info("数字字节长度: "+"8".getBytes(Charset.forName("GBK")).length);
-        log.info("数字字节长度: "+"9".getBytes(Charset.forName("UTF-8")).length);
+//        log.info("数字字节长度: "+"0".getBytes(Charset.forName("UTF-8")).length);
+//        log.info("数字字节长度: "+"1".getBytes(Charset.forName("UTF-8")).length);
+//        log.info("数字字节长度: "+"2".getBytes(Charset.forName("UTF-8")).length);
+//        log.info("数字字节长度: "+"3".getBytes(Charset.forName("UTF-8")).length);
+//        log.info("数字字节长度: "+"4".getBytes(Charset.forName("UTF-8")).length);
+//        log.info("数字字节长度: "+"5".getBytes(Charset.forName("UTF-8")).length);
+////        log.info("数字字节长度"+"6".getBytes(Charset.forName("UTF-8")).length);
+////        log.info("数字字节长度"+"7".getBytes(Charset.forName("UTF-8")).length);
+//        log.info("数字字节长度: "+"8".getBytes(Charset.forName("GBK")).length);
+//        log.info("数字字节长度: "+"9".getBytes(Charset.forName("UTF-8")).length);
+        log.info(""+"asdfasdfasdfasdf".getBytes(Charset.forName("UTF-8")).length);
 
     }
 

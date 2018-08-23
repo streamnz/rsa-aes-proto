@@ -14,6 +14,7 @@ import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.security.spec.RSAPrivateKeySpec;
 import java.security.spec.RSAPublicKeySpec;
+import java.security.spec.X509EncodedKeySpec;
 
 
 @Slf4j
@@ -261,6 +262,10 @@ public class RSAUtils {
         //使用模和指数生成公钥和私钥
         RSAPublicKey pubKey = getPublicKey(modulus, public_exponent);
         RSAPrivateKey priKey = getPrivateKey(modulus, private_exponent);
+
+        System.out.println(pubKey);
+        System.out.println(priKey);
+
 
         //公钥加密后的密文
         byte[] encryptStr = encryptByPublicKey(plaintStr.getBytes("utf-8"), pubKey);

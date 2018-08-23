@@ -111,15 +111,20 @@ function RSADecrypt(ctext) {
     var c = parseBigInt(ctext, 16);
     var m = this.doPrivate(c);
     if(m == null) return null;
-    return pkcs1unpad2(m, (this.n.bitLength()+7)>>3);
+    var random = ((this.n.bitLength()+7)>>3);
+    return pkcs1unpad2(m, random);
 }
 
 // Return the PKCS#1 RSA decryption of "ctext".
 // "ctext" is a Base64-encoded string and the output is a plain string.
-//function RSAB64Decrypt(ctext) {
-//  var h = b64tohex(ctext);
-//  if(h) return this.decrypt(h); else return null;
-//}
+function RSAB64Decrypt(ctext) {
+ var h = BASE64.decoder(ctext);
+ console.log("Base64 decodeByte: "+h);
+ console.log("Base64 decodeByte.length: "+h.length);
+ var str = byteToString(h);
+ console.log("Base64 decodeStr: "+str);
+ if(str) return this.decrypt(str); else return null;
+}
 
 // protected
 RSAKey.prototype.doPrivate = RSADoPrivate;
@@ -129,4 +134,4 @@ RSAKey.prototype.setPrivate = RSASetPrivate;
 RSAKey.prototype.setPrivateEx = RSASetPrivateEx;
 RSAKey.prototype.generate = RSAGenerate;
 RSAKey.prototype.decrypt = RSADecrypt;
-// RSAKey.prototype.b64_decrypt = RSAB64Decrypt;
+RSAKey.prototype.b64_decrypt = RSAB64Decrypt;
