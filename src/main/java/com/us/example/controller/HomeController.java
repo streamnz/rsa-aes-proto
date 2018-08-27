@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
+import java.io.UnsupportedEncodingException;
 import java.nio.charset.Charset;
 import java.security.interfaces.RSAPrivateKey;
 import java.util.HashMap;
@@ -39,7 +40,8 @@ public class HomeController extends CommonAction {
 
     @RequestMapping(value = "/toencrypt",method =RequestMethod.POST)
     @ResponseBody
-    public String testEncrypt(HttpServletRequest request, @RequestBody String body){
+    public String testEncrypt(HttpServletRequest request, @RequestBody String body) throws UnsupportedEncodingException {
+        request.setCharacterEncoding("utf8");
 //        Map<String,String> paramMap = new HashMap<>();
 //        Gson gson = new Gson();
 //        paramMap = gson.fromJson(body,  new HashMap<String,String>().getClass());
@@ -64,7 +66,7 @@ public class HomeController extends CommonAction {
 //
 //            byte[] bodyData= param.getBytes("utf-8");
 //            log.info("bodyData.length: "+bodyData.length);
-//            byte[] bodyData = RSAUtils1.hexStringToBytes(param);
+            byte[] bodyData = RSAUtils1.hexStringToBytes(param);
 //            log.info(bodyData.toString());
 //            log.info("bodyData.length: "+bodyData.length);
 
@@ -72,7 +74,7 @@ public class HomeController extends CommonAction {
 //            log.info("param.getBytes: "+bodyData1);
 //            log.info("param.BigInteger: "+bodyData);
 
-            byte[] bodyData = Base64.decode(param);
+//            byte[] bodyData = Base64.decode(param);
             log.info("bodyData.length: "+bodyData.length);
 //            byte[] de_result = EncryptToDecrypt.rsaDecodeByPrivateKey(bodyData);
 //            byte[] private_exponent = new BigInteger("286498a4d8b4efbd7580a7d63e210e6fa088398f1f2f87e150193c026a7d0ce35180be3ad629af63fc68c06960724c6e337a57d0231a01d925d318e5f299bde574b2c4b7f31fb4f14090a82d37aa3ce4fb8448a1d3f42cd3faec58b61692161b473fbeceac8938aabc14464c5ebf047bbb68bbff43240eebb126ea9d80088481",16).toByteArray();
@@ -95,10 +97,12 @@ public class HomeController extends CommonAction {
             e.printStackTrace();
             return JSON.toJSONString(new Person(1," DecryptString is null!",29,"hola"));
         }
-        if (StringUtils.isEmpty(bodyString)){
+         if (StringUtils.isEmpty(bodyString)){
             return JSON.toJSONString(new Person(1," DecryptString is null!",29,"hola"));
         }
         result.put("body",""+bodyString);
         return JSON.toJSONString(result);
     }
+
+
 }

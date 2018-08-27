@@ -26,6 +26,7 @@ function byte2Hex(b) {
 
 // PKCS#1 (type 2, random) pad input string s to n bytes, and return a bigint
 function pkcs1pad2(s,n) {
+    console.log("pkcs1pad2 n: "+ n.charLength)
     if(n < s.length + 11) { // TODO: fix for utf-8
         alert("Message too long for RSA");
         return null;
@@ -48,15 +49,15 @@ function pkcs1pad2(s,n) {
         }
     }
     ba[--n] = 0;
-    var rng = new SecureRandom();
-    var x = new Array();
-    while(n > 2) { // random non-zero pad
-        x[0] = 0;
-        while(x[0] == 0) rng.nextBytes(x);
-        ba[--n] = x[0];
-    }
-    ba[--n] = 2;
-    ba[--n] = 0;
+    // var rng = new SecureRandom();
+    // var x = new Array();
+    // while(n > 2) { // random non-zero pad
+    //     x[0] = 0;
+    //     while(x[0] == 0) rng.nextBytes(x);
+    //     ba[--n] = x[0];
+    // }
+    // ba[--n] = 2;
+    // ba[--n] = 0;
     return new BigInteger(ba);
 }
 

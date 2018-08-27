@@ -82,16 +82,16 @@
 
             var rsa = new RSAKey();
             rsa.setPublic(RSADo.modulus, RSADo.publicExponent);
-            var encryptStr = rsa.encrypt_b64(toencrypt);
-            console.log("encrypt_b64: "+encryptStr);
+            var encryptStr = rsa.encrypt(toencrypt);
+            console.log("encrypt hex String: "+encryptStr);
 
-            var encryptBytes = stringToByte(encryptStr);
+            var encryptBytes = parseHexString(encryptStr);
             console.log("encryptStr: "+encryptStr);
             console.log("encryptBytes:"+encryptBytes);
             console.log("encryptBytes.length:"+encryptBytes.length);
 
             rsa.setPrivate(RSADo.modulus,RSADo.publicExponent,RSADo.privateExponent);
-            var decrypt = rsa.b64_decrypt(encryptStr);
+            var decrypt = rsa.decrypt(encryptStr);
             console.log('decryptStr: '+decrypt);
 //            var decryptByte = BASE64.decoder(decrypt);
 //            console.log("decryptInput: "+decryptByte);
@@ -115,6 +115,17 @@
         });
 
         }
+
+        function parseHexString(str) {
+            var result = [];
+            while (str.length >= 2) {
+                result.push(parseInt(str.substring(0, 2), 16));
+                str = str.substring(2, str.length);
+            }
+
+            return result;
+        }
+
 
         function stringToByte(str) {
             var bytes = new Array();
