@@ -88,6 +88,42 @@ public class MobRSA {
         return baos.toByteArray();
     }
 
+    public byte[] encodeByPrivate(byte[] source, BigInteger key, BigInteger modulus) throws EncryptException  {
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        DataOutputStream dos = new DataOutputStream(baos);
+        try{
+            BigInteger message = new BigInteger(source);
+            if(message.compareTo(modulus) > 0){
+                throw new EncryptException(HttpResponseEnum.MOBRSA_ENCODEBLOCK,"the message must be smaller than the modulue");
+            }
+
+            // 加密，计算 (message ^ key) % modulus
+            BigInteger encrypt = message.modPow(key, modulus);
+            byte[] encodeBytes = encrypt.toByteArray();
+            dos.write(encodeBytes);
+            dos.close();
+        }catch (EncryptException e){
+            log.error(e.getMsg());
+        } catch (IOException e){
+            log.error(e.getMessage());
+        }
+        return baos.toByteArray();
+    }
+
+
+    public byte[] encodeByPubKeyNoPadding(byte[] source, BigInteger key, BigInteger modulus){
+        BigInteger message = new BigInteger(source);
+        if(message.compareTo(modulus) > 0){
+            throw new EncryptException(HttpResponseEnum.MOBRSA_ENCODEBLOCK,"the message must be smaller than the modulue");
+        }
+
+        // 加密，计算 (message ^ key) % modulus
+        BigInteger encrypt = message.modPow(key, modulus);
+        return encrypt.toByteArray();
+    }
+
+
     private byte[] encodeBlock(byte[] bytes, int offset, int len, BigInteger key, BigInteger modulus,
                                int blockSize) throws EncryptException {
         byte[] source = bytes;
@@ -106,6 +142,8 @@ public class MobRSA {
         BigInteger encrypt = message.modPow(key, modulus);
         return encrypt.toByteArray();
     }
+
+
 
     private byte[] paddingBlock(byte[] source, int blockSize) throws EncryptException {
         if(source.length > (blockSize - 1)) {
@@ -127,13 +165,13 @@ public class MobRSA {
         DataInputStream dis = new DataInputStream(bais);
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try{
-            while (dis.available() > 0) {
-                int blockSize = dis.readInt();
-                byte[] en = new byte[blockSize];
-                dis.readFully(en);
-                byte[] cache = decodeBlock(en, key, modulus);
+//            while (dis.available() > 0) {
+//                int blockSize = dis.readInt();
+//                byte[] en = new byte[blockSize];
+//                dis.readFully(en);
+                byte[] cache = decodeBlock(source, key, modulus);
                 baos.write(cache);
-            }
+//            }
             dis.close();
             baos.close();
         }catch (Exception e){
@@ -147,7 +185,8 @@ public class MobRSA {
         // 解密， 计算(cipher ^ key) % modulus
         BigInteger sourceMessage = cipherMessage.modPow(key, modulus);
         byte[] decodeBytes =  sourceMessage.toByteArray();
-        return recoveryPaddingBlock(decodeBytes);
+//        return recoveryPaddingBlock(decodeBytes);
+        return decodeBytes;
     }
 
     private byte[] recoveryPaddingBlock(byte[] padding) throws Exception {
@@ -159,6 +198,18 @@ public class MobRSA {
         System.arraycopy(padding, padding.length - len, data, 0, len);
         return data;
     }
+
+    public byte[] encodeWithNoPadding(byte[] source,BigInteger key,BigInteger modulus){
+        BigInteger message = new BigInteger(source);
+        if(message.compareTo(modulus) > 0){
+            throw new EncryptException(HttpResponseEnum.MOBRSA_ENCODEBLOCK,"the message must be smaller than the modulue");
+        }
+
+        // 加密，计算 (message ^ key) % modulus
+        BigInteger encrypt = message.modPow(key, modulus);
+        return encrypt.toByteArray();
+    }
+
 
 
     public static void main(String[] args) {
@@ -173,8 +224,8 @@ public class MobRSA {
             log.info("private=="+_private.toString(10));
             log.info("modules=="+_modules.toString(10));
             byte[] bytes = new String("19779ABVCDECSa4a").getBytes();
-            byte[] encode = smrsa.encode(bytes, _public, _modules);
-            byte[] decode = smrsa.decode(encode, _private, _modules);
+            byte[] encode1 = smrsa.encodeByPrivate(bytes,_private,_modules);
+            byte[] decode = smrsa.decode(encode1, _public, _modules);
             log.info(new String(decode));
         } catch (Throwable throwable) {
             throwable.printStackTrace();

@@ -189,8 +189,6 @@ public class RSAUtils1 {
             Cipher cipher = Cipher.getInstance("RSA",
                     new org.bouncycastle.jce.provider.BouncyCastleProvider());
             cipher.init(cipher.DECRYPT_MODE, pk);
-//            byte[] re = cipher.doFinal(raw);
-//            return re;
             int blockSize = cipher.getBlockSize();
             ByteArrayOutputStream bout = new ByteArrayOutputStream(64);
             int j = 0;
@@ -219,25 +217,6 @@ public class RSAUtils1 {
         byte[] en_test = encrypt(getKeyPair().getPublic(), test.getBytes());
         byte[] de_test = decrypt(getKeyPair().getPrivate(), en_test);
         System.out.println(new String(de_test));
-    }
-
-
-    public static byte[] hexStringToBytes(String hexString){
-        if (StringUtils.isEmpty(hexString) || "".equals(hexString)||hexString ==null){
-            return null;
-        }
-        hexString = hexString.toUpperCase();
-        int length = hexString.length()/2;
-        char[] hexChars = hexString.toCharArray();
-        byte[] d = new byte[length];
-        for (int i = 0;i<length;i++){
-            int pos = i*2;
-            d[i] = (byte) (charToByte(hexChars[pos])<<4| charToByte(hexChars[pos+1]));
-        }
-        return d;
-    }
-    private static byte charToByte(char c) {
-        return (byte)"0123456789ABCDEF".indexOf(c);
     }
 
 }

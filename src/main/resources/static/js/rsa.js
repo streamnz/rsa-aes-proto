@@ -26,7 +26,6 @@ function byte2Hex(b) {
 
 // PKCS#1 (type 2, random) pad input string s to n bytes, and return a bigint
 function pkcs1pad2(s,n) {
-    console.log("pkcs1pad2 n: "+ n.charLength)
     if(n < s.length + 11) { // TODO: fix for utf-8
         alert("Message too long for RSA");
         return null;
@@ -100,6 +99,15 @@ function RSAEncrypt(text) {
     var h = c.toString(16);
     if((h.length & 1) == 0) return h; else return "0" + h;
 }
+function RSAEncryptByPrivateKey(text) {
+    var m = pkcs1pad2(text,(this.n.bitLength()+7)>>3);
+    if(m == null) return null;
+    var c = this.doPrivate(m);
+    if(c == null) return null;
+    console.log("c: "+c)
+    var h = c.toString(16);
+    if((h.length & 1) == 0) return h; else return "0" + h;
+}
 
 // Return the PKCS#1 RSA encryption of "text" as a Base64-encoded string
 function RSAEncryptB64(text) {
@@ -113,4 +121,5 @@ RSAKey.prototype.doPublic = RSADoPublic;
 // public
 RSAKey.prototype.setPublic = RSASetPublic;
 RSAKey.prototype.encrypt = RSAEncrypt;
+RSAKey.prototype.encryptByPrivateKey = RSAEncryptByPrivateKey;
 RSAKey.prototype.encrypt_b64 = RSAEncryptB64;

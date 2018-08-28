@@ -1,8 +1,13 @@
 package com.us.example.common.code;
 
+import com.us.example.common.utils.RandomUtils;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.UnsupportedEncodingException;
 import java.nio.charset.Charset;
 import java.util.Arrays;
 
+@Slf4j
 public class AES {
     //default charset
     static final Charset CHARSET = Charset.forName("utf-8");
@@ -626,6 +631,15 @@ public class AES {
     public static byte[] decode(byte[] datas, byte[] key) {
         AES aes = new AES(key);
         return aes.decode(datas);
+    }
+
+    public static void main(String[] args) throws UnsupportedEncodingException {
+        String aesKey = RandomUtils.randomText(16, 16).toLowerCase();
+        byte[] aesKeyBytes = aesKey.getBytes(Charset.forName("UTF-8"));
+        AES aes = new AES(aesKeyBytes);
+        byte[] body = aes.encode(("hello world").getBytes("UTF8"));
+        byte[] decodeStr = aes.decode(body);
+        log.info(new String(decodeStr));
     }
 
 }

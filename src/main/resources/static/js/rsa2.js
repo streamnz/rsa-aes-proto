@@ -6,14 +6,14 @@
 function pkcs1unpad2(d,n) {
     var b = d.toByteArray();
     var i = 0;
-    while(i < b.length && b[i] == 0) ++i;
-    if(b.length-i != n-1 || b[i] != 2)
-        return null;
-    ++i;
-    while(b[i] != 0)
-        if(++i >= b.length) return null;
+    // while(i < b.length && b[i] == 0) ++i;
+    // if(b.length-i != n-1 || b[i] != 2)
+    //     return null;
+    // ++i;
+    // while(b[i] != 0)
+    //     if(++i >= b.length) return null;
     var ret = "";
-    while(++i < b.length) {
+    while(i < b.length) {
         var c = b[i] & 255;
         if(c < 128) { // utf-8 decode
             ret += String.fromCharCode(c);
@@ -26,6 +26,7 @@ function pkcs1unpad2(d,n) {
             ret += String.fromCharCode(((c & 15) << 12) | ((b[i+1] & 63) << 6) | (b[i+2] & 63));
             i += 2;
         }
+        ++i;
     }
     return ret;
 }
@@ -115,6 +116,14 @@ function RSADecrypt(ctext) {
     return pkcs1unpad2(m, random);
 }
 
+function RSADecryptByPub(ctext) {
+    var c = parseBigInt(ctext, 16);
+    var m = this.doPublic(c);
+    if(m == null) return null;
+    var random = ((this.n.bitLength()+7)>>3);
+    return pkcs1unpad2(m, random);
+}
+
 // Return the PKCS#1 RSA decryption of "ctext".
 // "ctext" is a Base64-encoded string and the output is a plain string.
 function RSAB64Decrypt(ctext) {
@@ -134,4 +143,5 @@ RSAKey.prototype.setPrivate = RSASetPrivate;
 RSAKey.prototype.setPrivateEx = RSASetPrivateEx;
 RSAKey.prototype.generate = RSAGenerate;
 RSAKey.prototype.decrypt = RSADecrypt;
+RSAKey.prototype.decryptByPub = RSADecryptByPub;
 RSAKey.prototype.b64_decrypt = RSAB64Decrypt;

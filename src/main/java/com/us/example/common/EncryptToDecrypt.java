@@ -4,6 +4,7 @@ import com.us.example.common.rsa.MobRSA;
 import com.us.example.exception.EncryptException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.util.StringUtils;
 
 import java.nio.charset.Charset;
 
@@ -45,6 +46,10 @@ public class EncryptToDecrypt {
         return mobRSA.encode(source, rsaResource.getBigPrivateKey(), rsaResource.getBigModule());
     }
 
+    public static byte[] rsaEncodeByPrivateKeyNoPadding(byte[] source) {
+        return mobRSA.encodeByPrivate(source,rsaResource.getBigPrivateKey(),rsaResource.getBigModule());
+    }
+
     /**
      * RSA公钥解密
      *
@@ -64,8 +69,48 @@ public class EncryptToDecrypt {
      * @throws Throwable
      */
     public static byte[] rsaEncodeByPublicKey(byte[] source) throws EncryptException {
-        return mobRSA.encode(source, rsaResource.getBigPublicKey(), rsaResource.getBigModule());
+        return mobRSA.encodeWithNoPadding(source, rsaResource.getBigPublicKey(), rsaResource.getBigModule());
     }
+
+
+
+
+    /**
+     * bytes to hexString
+     * @param
+     * @throws Throwable
+     */
+    public static  String bytesToHexString( byte[] b) {
+        String a = "";
+        for (int i = 0; i < b.length; i++) {
+            String hex = Integer.toHexString(b[i] & 0xFF);
+            if (hex.length() == 1) {
+                hex = '0' + hex;
+            }
+
+            a = a+hex;
+        }
+        return a;
+    }
+
+    public static byte[] hexStringToBytes(String hexString){
+        if (StringUtils.isEmpty(hexString) || "".equals(hexString)||hexString ==null){
+            return null;
+        }
+        hexString = hexString.toUpperCase();
+        int length = hexString.length()/2;
+        char[] hexChars = hexString.toCharArray();
+        byte[] d = new byte[length];
+        for (int i = 0;i<length;i++){
+            int pos = i*2;
+            d[i] = (byte) (charToByte(hexChars[pos])<<4| charToByte(hexChars[pos+1]));
+        }
+        return d;
+    }
+    private static byte charToByte(char c) {
+        return (byte)"0123456789ABCDEF".indexOf(c);
+    }
+
 
 
     public static void main(String[] args) throws Throwable {

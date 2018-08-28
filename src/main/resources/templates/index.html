@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" >
 <head>
     <title>加密解密演示Demo</title>
     <meta charset="UTF-8"/>
@@ -9,6 +8,7 @@
     <meta http-equiv="Cache-Control" content="no-transform"/>
     <meta http-equiv="Cache-Control" content="no-siteapp"/>
     <meta name="applicable-device" content="pc,mobile">
+
     <script th:src="@{js/jquery.min.js}"></script>
     <script th:src="@{js/jsbn.js}"></script>
     <script th:src="@{js/jsbn2.js}"></script>
@@ -17,9 +17,10 @@
     <script th:src="@{js/rsa.js}"></script>
     <script th:src="@{js/rsa2.js}"></script>
     <script th:src="@{js/base64.js}"></script>
-    <!--<script th:src="@{js/rsa/RSA.js}"></script>-->
-    <!--<script th:src="@{js/rsa/BigInt.js}"></script>-->
-    <!--<script th:src="@{js/rsa/Barrett.js}"></script>-->
+
+    <script th:src="@{js/aes/aes.js}"></script>
+    <script th:src="@{js/aes/mode-ecb.js}"></script>
+    <script th:src="@{js/aes/pad-nopadding.js}"></script>
 
     <style>
         .dd a{
@@ -40,75 +41,74 @@
             color: red;
         }
     </style>
-
     <script type="text/javascript" th:inline="javascript">
+
+        function randomRange(min, max){
+            var returnStr = "",
+                range = (max ? Math.round(Math.random() * (max-min)) + min : min),
+                charStr = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            for(var i=0; i<range; i++){
+                var index = Math.round(Math.random() * (charStr.length-1));
+                returnStr += charStr.substring(index,index+1);
+            }
+            return returnStr;
+        }
+
+        function Encrypt(word,key){
+            var key = CryptoJS.enc.Utf8.parse(key);
+            var srcs = CryptoJS.enc.Utf8.parse(word);
+            var encrypted = CryptoJS.AES.encrypt(srcs, key, {mode:CryptoJS.mode.ECB,padding: CryptoJS.pad.Pkcs7});
+            return encrypted.toString();
+        }
+        function Decrypt(word,key){
+            var key = CryptoJS.enc.Utf8.parse(key);
+
+            var decrypt = CryptoJS.AES.decrypt(word, key, {mode:CryptoJS.mode.ECB,padding: CryptoJS.pad.Pkcs7});
+            return CryptoJS.enc.Utf8.stringify(decrypt).toString();
+        }
+
         var basePath = [[${#httpServletRequest.getScheme() + "://" + #httpServletRequest.getServerName() + ":" + #httpServletRequest.getServerPort() + #httpServletRequest.getContextPath()}]];
 
 
-        function ajaxSubmit(){
-//
-//            var toencrypt = $("#encrypt").val().trim();
-//
-//            var toEncryptBytes = stringToByte(toencrypt);
-//            console.log("toEncryptBytes:"+toEncryptBytes);
-//            console.log("toEncryptBytes.length:"+toEncryptBytes.length);
-//
-//            setMaxDigits(130);
-//            var key = new RSAKeyPair("10001",
-//                "286498a4d8b4efbd7580a7d63e210e6fa088398f1f2f87e150193c026a7d0ce35180be3ad629af63fc68c06960724c6e337a57d0231a01d925d318e5f299bde574b2c4b7f31fb4f14090a82d37aa3ce4fb8448a1d3f42cd3faec58b61692161b473fbeceac8938aabc14464c5ebf047bbb68bbff43240eebb126ea9d80088481",
-//                "980d6ceba3cd305a6b6e3681c7596161975cdf7e7f154eae09dc1f9457dd49f7aee47fcd7b6f46570bbeaaa8a3eae5cdf2118458449ca49d9fc78461ec2c972742c8b803e7608efbce5f4f6864920a9d456847b8c8197eb642d18781ba63782771854eb55e75d85fc3a0e3e9fdae2ff98d4014423553ab26e0a6d08172731793");
-//            var encryptStr = encryptedString(key, toencrypt);
-//            var encryptBytes = stringToByte(encryptStr);
-//            console.log("encryptBytes: "+encryptBytes);
-//            console.log("encryptBytes.length:"+encryptBytes.length);
-//            console.log("encryptStr: "+encryptStr);
-//            var decrypt = decryptedString(encryptStr);
-//            console.log('decryptStr: '+decrypt);
 
-            //////
+
+        function ajaxSubmit(){
+            ///////////////////////////////////
+            var key =randomRange(16,16);
+            var encryptAes =Encrypt('hello world',key);
+            console.log(encryptAes);
+            console.log(Decrypt(encryptAes,key));
+            //////////////////////
+
             var RSADo = {
                 "modulus":"980d6ceba3cd305a6b6e3681c7596161975cdf7e7f154eae09dc1f9457dd49f7aee47fcd7b6f46570bbeaaa8a3eae5cdf2118458449ca49d9fc78461ec2c972742c8b803e7608efbce5f4f6864920a9d456847b8c8197eb642d18781ba63782771854eb55e75d85fc3a0e3e9fdae2ff98d4014423553ab26e0a6d08172731793",
                 "publicExponent":"10001",
                 "privateExponent":"286498a4d8b4efbd7580a7d63e210e6fa088398f1f2f87e150193c026a7d0ce35180be3ad629af63fc68c06960724c6e337a57d0231a01d925d318e5f299bde574b2c4b7f31fb4f14090a82d37aa3ce4fb8448a1d3f42cd3faec58b61692161b473fbeceac8938aabc14464c5ebf047bbb68bbff43240eebb126ea9d80088481"
+//                "privateExponent":"10001"
             };
             var toencrypt = $("#encrypt").val().trim();
             console.log("toencrypt: "+toencrypt);
-//            var encryptStrUrl = encodeURI(toencrypt);
-//            console.log("encryptStrUrl: "+encryptStrUrl);
 
-//            var toEncryptBase = BASE64.encoder(encryptStrUrl);
-//            console.log("toEncryptBase: "+toEncryptBase);
-//            console.log("key toEncryptBase.length:"+toEncryptBase.length);
+            var encryptAes =Encrypt(toencrypt,key);
+            console.log("aes key: "+key);
+            console.log("encryptAes: "+encryptAes);
 
             var rsa = new RSAKey();
             rsa.setPublic(RSADo.modulus, RSADo.publicExponent);
-            var encryptStr = rsa.encrypt(toencrypt);
+            var encryptStr = rsa.encrypt(key);
             console.log("encrypt hex String: "+encryptStr);
 
-            var encryptBytes = parseHexString(encryptStr);
-            console.log("encryptStr: "+encryptStr);
-            console.log("encryptBytes:"+encryptBytes);
-            console.log("encryptBytes.length:"+encryptBytes.length);
 
-            rsa.setPrivate(RSADo.modulus,RSADo.publicExponent,RSADo.privateExponent);
-            var decrypt = rsa.decrypt(encryptStr);
-            console.log('decryptStr: '+decrypt);
-//            var decryptByte = BASE64.decoder(decrypt);
-//            console.log("decryptInput: "+decryptByte);
-//            console.log("decryptInput.length: "+decryptByte.length);
-//            var decryptStr = byteToString(decryptByte);
-//            console.log(decryptStr);
-
-
-            /////
             $.ajax({
                 url: basePath + '/toencrypt',
                 type: 'POST',
                 dataType: 'JSON',
-                data: {param:encryptStr },
+                data: {param:encryptStr,aesEncryptBody:encryptAes},
                 success: function(data){
                 if(data != null){
-                    var html = JSON.stringify(data);
+                    var decrypt = rsa.decryptByPub(data);
+                    var aesDecrypt = Decrypt(decrypt,key);
+                    var html = JSON.stringify(aesDecrypt);
                     $('#result').html(html);
                 }
             }
