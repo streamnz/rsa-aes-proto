@@ -196,7 +196,7 @@ public class CommonAction {
             return EncryptToDecrypt.rsaEncodeByPrivateKey(aesKeyBytes);
         } catch (Throwable throwable) {
             log.info("Throwable",throwable);
-        }
+    }
         return null;
     }
 

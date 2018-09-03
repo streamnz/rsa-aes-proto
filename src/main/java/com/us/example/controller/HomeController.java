@@ -4,21 +4,18 @@ import com.alibaba.fastjson.JSON;
 import com.us.example.bean.Person;
 import com.us.example.common.CommonAction;
 import com.us.example.common.EncryptToDecrypt;
-import com.us.example.common.RSAResource;
 import com.us.example.common.RSAUtils.RSAUtils;
 import com.us.example.common.code.AESUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
 import java.nio.charset.Charset;
-import java.security.PrivateKey;
 import java.security.interfaces.RSAPrivateKey;
 import java.util.HashMap;
 import java.util.Map;
@@ -64,7 +61,6 @@ public class HomeController extends CommonAction {
             aesKey = new String(de_result, Charset.forName("UTF-8"));
             log.debug("aesKey: "+aesKey);
         } catch (Exception e) {
-            e.printStackTrace();
             return JSON.toJSONString(new Person(1," DecryptString is null!",29,"hola"));
         }
          if (StringUtils.isEmpty(aesKey)){
