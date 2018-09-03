@@ -1,13 +1,12 @@
 package com.zmlearn.rsa.HttpRequestNoEncrypt;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 public class HttpRequestExperiment implements Runnable {
-    private static final Logger log = LoggerFactory.getLogger(HttpRequestExperiment.class);
 
     private Map<String,Object> par = new HashMap<>();
     private String url;

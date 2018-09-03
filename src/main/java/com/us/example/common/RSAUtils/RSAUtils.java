@@ -121,21 +121,23 @@ public class RSAUtils {
 
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 
-            int offSet = 0;
-            byte[] cache;
-            int i = 0;
-
-            // 对数据分段解密
-            while (inputLen - offSet > 0) {
-                if (inputLen - offSet > MAX_DECRYPT_BLOCK) {
-                    cache = cipher.doFinal(encryptedData, offSet, MAX_DECRYPT_BLOCK);
-                } else {
-                    cache = cipher.doFinal(encryptedData, offSet, inputLen - offSet);
-                }
-                out.write(cache, 0, cache.length);
-                i++;
-                offSet = i * MAX_DECRYPT_BLOCK;
-            }
+//            int offSet = 0;
+//            byte[] cache;
+//            int i = 0;
+//
+//            // 对数据分段解密
+//            while (inputLen - offSet > 0) {
+//                if (inputLen - offSet > MAX_DECRYPT_BLOCK) {
+//                    cache = cipher.doFinal(encryptedData, offSet, MAX_DECRYPT_BLOCK);
+//                } else {
+//                    cache = cipher.doFinal(encryptedData, offSet, inputLen - offSet);
+//                }
+//                out.write(cache, 0, cache.length);
+//                i++;
+//                offSet = i * MAX_DECRYPT_BLOCK;
+//            }
+            byte[] cache = cipher.doFinal(encryptedData,0,encryptedData.length);
+            out.write(cache);
             return out.toByteArray();
         }
     }

@@ -25,29 +25,29 @@ function byte2Hex(b) {
 }
 
 // PKCS#1 (type 2, random) pad input string s to n bytes, and return a bigint
-function pkcs1pad2(s,n) {
-    if(n < s.length + 11) { // TODO: fix for utf-8
-        alert("Message too long for RSA");
-        return null;
-    }
-    var ba = new Array();
-    var i = s.length - 1;
-    while(i >= 0 && n > 0) {
-        var c = s.charCodeAt(i--);
-        if(c < 128) { // encode using utf-8
-            ba[--n] = c;
-        }
-        else if((c > 127) && (c < 2048)) {
-            ba[--n] = (c & 63) | 128;
-            ba[--n] = (c >> 6) | 192;
-        }
-        else {
-            ba[--n] = (c & 63) | 128;
-            ba[--n] = ((c >> 6) & 63) | 128;
-            ba[--n] = (c >> 12) | 224;
-        }
-    }
-    ba[--n] = 0;
+function pkcs1pad2(s) {
+    // if(n < s.length + 11) { // TODO: fix for utf-8
+    //     alert("Message too long for RSA");
+    //     return null;
+    // }
+    // var ba = new Array();
+    // var i = s.length - 1;
+    // while(i >= 0 && n > 0) {
+    //     var c = s.charCodeAt(i--);
+    //     if(c < 128) { // encode using utf-8
+    //         ba[--n] = c;
+    //     }
+    //     else if((c > 127) && (c < 2048)) {
+    //         ba[--n] = (c & 63) | 128;
+    //         ba[--n] = (c >> 6) | 192;
+    //     }
+    //     else {
+    //         ba[--n] = (c & 63) | 128;
+    //         ba[--n] = ((c >> 6) & 63) | 128;
+    //         ba[--n] = (c >> 12) | 224;
+    //     }
+    // }
+    // ba[--n] = 0;
     // var rng = new SecureRandom();
     // var x = new Array();
     // while(n > 2) { // random non-zero pad
@@ -57,6 +57,11 @@ function pkcs1pad2(s,n) {
     // }
     // ba[--n] = 2;
     // ba[--n] = 0;
+    var ba = new Array();
+    for(var i= 0;i<s.length;i++){
+        var c = s.charCodeAt(i);
+        ba[i] = c;
+    }
     return new BigInteger(ba);
 }
 
@@ -91,7 +96,9 @@ function RSADoPublic(x) {
 
 // Return the PKCS#1 RSA encryption of "text" as an even-length hex string
 function RSAEncrypt(text) {
-    var m = pkcs1pad2(text,(this.n.bitLength()+7)>>3);
+    // var m = pkcs1pad2(text,(this.n.bitLength()+7)>>3);
+    var m = pkcs1pad2(text);
+    console.log("RSAEncrypt: "+m);
     if(m == null) return null;
     var c = this.doPublic(m);
     if(c == null) return null;

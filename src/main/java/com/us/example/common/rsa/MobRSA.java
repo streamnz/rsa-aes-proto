@@ -104,7 +104,7 @@ public class MobRSA {
             dos.write(encodeBytes);
             dos.close();
         }catch (EncryptException e){
-            log.error(e.getMsg());
+            log.error("",e);
         } catch (IOException e){
             log.error(e.getMessage());
         }
