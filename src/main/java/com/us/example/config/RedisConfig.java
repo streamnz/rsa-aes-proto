@@ -31,6 +31,8 @@ public class RedisConfig extends CachingConfigurerSupport{
         JedisConnectionFactory redisConnectionFactory = new JedisConnectionFactory();
         redisConnectionFactory.setHostName(env.getProperty("redis.hostname"));
         redisConnectionFactory.setPort(Integer.parseInt(env.getProperty("redis.port")));
+        redisConnectionFactory.setDatabase(Integer.parseInt(env.getProperty("redis.database")));
+        redisConnectionFactory.setPassword(env.getProperty("redis.password"));
         return redisConnectionFactory;
     }
 
