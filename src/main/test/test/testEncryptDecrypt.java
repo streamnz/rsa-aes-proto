@@ -34,7 +34,7 @@ public class testEncryptDecrypt extends CommonAction {
 
     @Test
     public void testEncryptDecrypt(){
-        String url = "http://localhost:8080/encrypt/param";
+        String url = "http://localhost:8081/encrypt/param";
         Map<String,String> par = new HashMap<>();
         par.put("key1","value1");
         par.put("key2","value2");

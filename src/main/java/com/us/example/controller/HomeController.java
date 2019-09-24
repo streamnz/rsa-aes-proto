@@ -69,7 +69,7 @@ public class HomeController extends CommonAction {
         String aesDecrBody = AESUtils.aesDecrypt(aesEncryptBody,aesKey);
         log.debug("aes Decrypt body :"+aesDecrBody);
 
-        String responseBody = "hello world";
+        String responseBody = aesDecrBody;
 
         String aesEncryptResponse = AESUtils.aesEncrypt(responseBody,aesKey);
 

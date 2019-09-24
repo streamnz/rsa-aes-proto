@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" >
+<head>
+    <title>加密解密演示Demo</title>
+    <meta charset="UTF-8"/>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <meta name=viewport content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-transform"/>
+    <meta http-equiv="Cache-Control" content="no-siteapp"/>
+    <meta name="applicable-device" content="pc,mobile">
+
+    <script th:src="@{js/jquery.min.js}"></script>
+    <script th:src="@{js/jsbn.js}"></script>
+    <script th:src="@{js/jsbn2.js}"></script>
+    <script th:src="@{js/prng4.js}"></script>
+    <script th:src="@{js/rng.js}"></script>
+    <script th:src="@{js/rsa.js}"></script>
+    <script th:src="@{js/rsa2.js}"></script>
+    <script th:src="@{js/base64.js}"></script>
+
+    <script th:src="@{js/aes/aes.js}"></script>
+    <script th:src="@{js/aes/mode-ecb.js}"></script>
+    <script th:src="@{js/aes/pad-nopadding.js}"></script>
+
+    <style>
+        .dd a{
+            color: gray;
+            font-family: "微软雅黑";
+        }
+        .aa a{
+            color: #000000;
+            font-family: "微软雅黑";
+            font-size: 15px;
+        }
+        body{
+            margin: 0;
+            padding: 0;
+        }
+        font:hover{
+            cursor: pointer;
+            color: red;
+        }
+    </style>
+    <script type="text/javascript" th:inline="javascript">
+
+        function randomRange(){
+            var returnStr = "",
+                range = 16,
+                charStr = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            for(var i=0; i<range; i++){
+                var index = Math.round(Math.random() * (charStr.length-1));
+                returnStr += charStr.substring(index,index+1);
+            }
+            return returnStr;
+        }
+
+        function Encrypt(word,key){
+            var key = CryptoJS.enc.Utf8.parse(key);
+            var srcs = CryptoJS.enc.Utf8.parse(word);
+            var encrypted = CryptoJS.AES.encrypt(srcs, key, {mode:CryptoJS.mode.ECB,padding: CryptoJS.pad.Pkcs7});
+            return encrypted.toString();
+        }
+        function Decrypt(word,key){
+            var key = CryptoJS.enc.Utf8.parse(key);
+
+            var decrypt = CryptoJS.AES.decrypt(word, key, {mode:CryptoJS.mode.ECB,padding: CryptoJS.pad.Pkcs7});
+            return CryptoJS.enc.Utf8.stringify(decrypt).toString();
+        }
+
+        var basePath = [[${#httpServletRequest.getScheme() + "://" + #httpServletRequest.getServerName() + ":" + #httpServletRequest.getServerPort() + #httpServletRequest.getContextPath()}]];
+
+
+
+
+        function ajaxSubmit(){
+            ///////////////////////////////////
+            var key =randomRange();
+            var encryptAes =Encrypt('hello world',key);
+            console.log(encryptAes);
+            console.log(Decrypt(encryptAes,key));
+            //////////////////////
+
+            var RSADo = {
+                "modulus":"980d6ceba3cd305a6b6e3681c7596161975cdf7e7f154eae09dc1f9457dd49f7aee47fcd7b6f46570bbeaaa8a3eae5cdf2118458449ca49d9fc78461ec2c972742c8b803e7608efbce5f4f6864920a9d456847b8c8197eb642d18781ba63782771854eb55e75d85fc3a0e3e9fdae2ff98d4014423553ab26e0a6d08172731793",
+                "publicExponent":"10001",
+                "privateExponent":"286498a4d8b4efbd7580a7d63e210e6fa088398f1f2f87e150193c026a7d0ce35180be3ad629af63fc68c06960724c6e337a57d0231a01d925d318e5f299bde574b2c4b7f31fb4f14090a82d37aa3ce4fb8448a1d3f42cd3faec58b61692161b473fbeceac8938aabc14464c5ebf047bbb68bbff43240eebb126ea9d80088481"
+//                "modulus":"1dfc299452ee9d1edafecfa828878d78915243ce54929cf6430705a47e0d39f5b94ed5b9659a9e18e9bb134f65db3c6005de8e88deea458fad0c80411a015398a73d11f78fc56c241fbe7804bb6e11449ca5017f84b781f4a75f336d69080d982c499b0612d72a8c90d4f8c201ef06811ff93a3d69904727faf62761763c986b",
+//                "publicExponent":"a9d0c4094000744e8474162a84efbd46d0130413bdc4e6dc8939e54d0c450cc4f134d1c8a0928ea823a921c61417ef18dcfbef3e4133346cd58a14e9c9f0caf7",
+//                "privateExponent":"1b81bf97d97754922ceeb946c6ed45e9269214e8087a81a218bfd675e2e0de8d9d40dee57b1ee7b47b425c2ec3861883795baa410f6c84f68da5dadacc83a003e09330a9f170dee26051e4c92c9c4ff6a8b258c47cde1e9c6c04c8f77bb2cb7c24c8036382e46a0f446bd886b236ef98ce8d4e82e11446480553317d55977787"
+
+            };
+            var toencrypt = $("#encrypt").val().trim();
+            console.log("toencrypt: "+toencrypt);
+
+            var encryptAes =Encrypt(toencrypt,key);
+            console.log("aes key: "+key);
+            console.log("encryptAes: "+encryptAes);
+
+            var rsa = new RSAKey();
+            rsa.setPublic(RSADo.modulus, RSADo.publicExponent);
+            var encryptStr = rsa.encrypt(key);
+            console.log("encrypt hex String: "+encryptStr);
+
+
+            $.ajax({
+                url: basePath + '/toencrypt',
+                type: 'POST',
+                dataType: 'JSON',
+                data: {param:encryptStr,aesEncryptBody:encryptAes},
+                success: function(data){
+                    if(data != null){
+                        var decrypt = rsa.decryptByPub(data);
+                        var aesDecrypt = Decrypt(decrypt,key);
+                        var html = JSON.stringify(aesDecrypt);
+                        $('#result').html(html);
+                    }
+                }
+            });
+
+        }
+
+        function parseHexString(str) {
+            var result = [];
+            while (str.length >= 2) {
+                result.push(parseInt(str.substring(0, 2), 16));
+                str = str.substring(2, str.length);
+            }
+
+            return result;
+        }
+
+
+        function stringToByte(str) {
+            var bytes = new Array();
+            var len, c;
+            len = str.length;
+            for(var i = 0; i < len; i++) {
+                c = str.charCodeAt(i);
+                if(c >= 0x010000 && c <= 0x10FFFF) {
+                    bytes.push(((c >> 18) & 0x07) | 0xF0);
+                    bytes.push(((c >> 12) & 0x3F) | 0x80);
+                    bytes.push(((c >> 6) & 0x3F) | 0x80);
+                    bytes.push((c & 0x3F) | 0x80);
+                } else if(c >= 0x000800 && c <= 0x00FFFF) {
+                    bytes.push(((c >> 12) & 0x0F) | 0xE0);
+                    bytes.push(((c >> 6) & 0x3F) | 0x80);
+                    bytes.push((c & 0x3F) | 0x80);
+                } else if(c >= 0x000080 && c <= 0x0007FF) {
+                    bytes.push(((c >> 6) & 0x1F) | 0xC0);
+                    bytes.push((c & 0x3F) | 0x80);
+                } else {
+                    bytes.push(c & 0xFF);
+                }
+            }
+            return bytes;
+
+
+        }
+
+        function byteToString(arr) {
+            if(typeof arr === 'string') {
+                return arr;
+            }
+            var str = '',
+                _arr = arr;
+            for(var i = 0; i < _arr.length; i++) {
+                var one = _arr[i].toString(2),
+                    v = one.match(/^1+?(?=0)/);
+                if(v && one.length == 8) {
+                    var bytesLength = v[0].length;
+                    var store = _arr[i].toString(2).slice(7 - bytesLength);
+                    for(var st = 1; st < bytesLength; st++) {
+                        store += _arr[st + i].toString(2).slice(2);
+                    }
+                    str += String.fromCharCode(parseInt(store, 2));
+                    i += bytesLength - 1;
+                } else {
+                    str += String.fromCharCode(_arr[i]);
+                }
+            }
+            return str;
+        }
+
+
+    </script>
+</head>
+<body>
+<!--<h1 th:inline="text">Hello.v.2</h1>-->
+<!--<p th:text="${hello}"></p>-->
+<table border="0px" width="100%" height="800px">
+    <tr height="10%">
+    </tr>
+    <tr height="40%">
+        <td align="center">
+            <p>
+                <img hidefocus="true" class="index-logo-src" src="//www.baidu.com/img/dong_499660b06f9042c6099f5abf79a7ce47.gif" width="270" height="129" usemap="#mp">
+            </p>
+            <p>
+            <form>
+                <input th:type="text"  id="encrypt"  style="width: 540px;height: 36px;font-size: 20px;"/></input>
+                <button type="button"  onclick="ajaxSubmit()" style="border:0;width: 100px;height: 44px;background-color: #317EF3;color: white;font-size: 18px;">加密解密</button>
+            </form>
+            </p>
+        </td>
+    </tr >
+    <tr height="40%">
+
+        <td align="center">
+            <h4 >解密的结果：</h4>
+            <div >
+                <span id = "result">
+
+                </span>
+            </div>
+        </td>
+    </tr>
+
+</table>
+</body>
+</html>

@@ -193,7 +193,8 @@ public class CommonAction {
 
     private byte[] encodeByPrivateKey(byte[] aesKeyBytes) {
         try {
-            return EncryptToDecrypt.rsaEncodeByPrivateKey(aesKeyBytes);
+//            return EncryptToDecrypt.rsaEncodeByPrivateKey(aesKeyBytes);
+            return EncryptToDecrypt.rsaEncodeByPrivateKeyNoPadding(aesKeyBytes);
         } catch (Throwable throwable) {
             log.info("Throwable",throwable);
     }

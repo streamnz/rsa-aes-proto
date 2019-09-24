@@ -1,6 +1,7 @@
 package com.us.example.common;
 
 import com.us.example.common.rsa.MobRSA;
+import com.us.example.common.utils.RandomUtils;
 import com.us.example.exception.EncryptException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -114,16 +115,24 @@ public class EncryptToDecrypt {
 
 
     public static void main(String[] args) throws Throwable {
-        String aeskey1 ="adka1232kjkf1222";
+        String aeskey1  = RandomUtils.randomText(16, 16).toLowerCase();;
         byte[] aeskeyBytes = aeskey1.getBytes(Charset.forName("UTF-8"));
         log.info(""+aeskeyBytes.length);
         byte[] encryptAes = EncryptToDecrypt.rsaEncodeByPublicKey(aeskeyBytes);
+        byte[] encryptAesByPrivate = EncryptToDecrypt.rsaEncodeByPrivateKeyNoPadding(aeskeyBytes);
         int length = encryptAes.length;
         log.info(""+length);
         byte[] decryptAes = EncryptToDecrypt.rsaDecodeByPrivateKey(encryptAes);
+        byte[] decrypteAesByPublic = EncryptToDecrypt.rsaDecodeByPublicKey(encryptAesByPrivate);
         String decryptAeskey = new String(decryptAes,"utf-8");
-        log.info(aeskey1);
-        log.info(decryptAeskey);
+        String decrypPrivateToPublic = new String(decrypteAesByPublic,"utf-8");
+        log.info("aesKey: "+aeskey1);
+
+        log.info("encryptByPublicDecryptByPrivate: "+decryptAeskey);
+
+        log.info("encryptByPrivateDecrypteByPub:"+decrypPrivateToPublic);
+
+
     }
 }
 

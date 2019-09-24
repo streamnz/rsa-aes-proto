@@ -8,11 +8,14 @@
         <outputRelativeToContentRoot value="true" />
         <module name="springboot-Cache" />
         <module name="springboot-Encrypt" />
+        <module name="springboot-EnDecrypt-Demo" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
+      <module name="DeEncryptDemo" target="1.8" />
       <module name="springboot-Cache" target="1.8" />
       <module name="springboot-Encrypt" target="1.8" />
+      <module name="springboot-EnDecrypt-Demo" target="1.8" />
     </bytecodeTargetLevel>
   </component>
 </project>
